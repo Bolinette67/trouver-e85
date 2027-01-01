@@ -35,7 +35,12 @@ form,.row{display:flex;gap:8px}form input{flex:1}
 #loc{--c:light-dark(#2358e0,#6b97ff)}#home{--c:light-dark(#7a35dd,#b386ff)}#otrip{--c:light-dark(#c4206f,#ff78b9)}#zone{--c:light-dark(#066f9f,#4cc3f5)}#open{--c:light-dark(#4d576b,#b6bfd1)}
 #n{position:absolute;top:3px;right:3px;padding:0 6px;line-height:18px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
 dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background:var(--bg);color:var(--ink);box-shadow:0 8px 40px #0006}dialog[open]{display:grid;gap:14px}dialog::backdrop{background:#0007}
-#ft,#fh{display:grid;gap:14px}#ft>label,#fh>label{font-size:13px;color:var(--soft)}#ft input,#fh input{width:100%;display:block;color:var(--ink);font-size:16px}
+#ft,#fh,#f{display:grid;gap:14px}#ft>label,#fh>label,#f>label,#f span{font-size:13px;color:var(--soft)}#ft input,#fh input,#f>label input{width:100%;display:block;color:var(--ink);font-size:16px}
+/* Choix visibles d'un coup d'œil, à la place d'un menu déroulant */
+.segs{display:flex;gap:4px;margin-top:4px;padding:4px;border-radius:14px;background:var(--fill)}.segs label{flex:1;position:relative;display:grid;place-items:center;min-height:40px;border-radius:10px;font-size:15px;color:var(--ink);cursor:pointer}.segs input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.segs label:has(:checked){background:var(--g);color:var(--on);font-weight:600}.segs label:has(:focus-visible){outline:3px solid var(--g);outline-offset:2px}
+/* Réglages : repliés, une ligne chacun */
+details{border-top:1px solid var(--line)}summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;list-style:none;font-weight:600}summary::-webkit-details-marker{display:none}summary::after,.set span::after{content:'';display:inline-block;width:8px;height:8px;margin:0 6px 3px 10px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}details[open] summary::after{transform:rotate(-135deg);margin-bottom:-3px}.set span::after{transform:rotate(-45deg);margin-bottom:1px}
+.set,button.set{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0;border:0;border-radius:0;border-bottom:1px solid var(--line);background:none;font-size:16px;font-weight:400;text-align:left}.set select{max-width:58%;height:40px}.set span{color:var(--soft)}details .scale{margin:14px 0}
 .top{display:flex;justify-content:space-between;align-items:center}h2{font-size:20px;margin:0}.x{width:44px;padding:0}
 .row label{flex:1;font-size:13px;color:var(--soft)}.row select,.row input{width:100%;display:block;color:var(--ink);font-size:16px}
 /* Messages : posés sur la carte, juste au-dessus de la liste */
@@ -78,26 +83,28 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 <button id="home" type="button" aria-label="Trajet vers mon domicile (appui long : changer l’adresse)" title="Trajet vers mon domicile (appui long : changer l’adresse)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
 <button id="otrip" type="button" aria-label="Stations sur mon trajet" title="Stations sur mon trajet" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg></button>
 <button id="zone" type="button" aria-label="Rechercher dans la zone affichée" title="Rechercher dans la zone affichée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4.5A1.5 1.5 0 0 1 4.5 3H8M16 3h3.5A1.5 1.5 0 0 1 21 4.5V8M3 16v3.5A1.5 1.5 0 0 0 4.5 21H8"/><circle cx="12.5" cy="12.5" r="4.5"/><path d="M16 16l5 5"/></svg></button>
-<button id="open" type="button" aria-label="Recherche et filtres" title="Recherche et filtres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg><span id="n" hidden></span></button></div>
+<button id="open" type="button" aria-label="Recherche et réglages" title="Recherche et réglages" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg><span id="n" hidden></span></button></div>
 </header>
 <ul id="list"></ul>
 </aside>
 <div id="grip" role="separator" tabindex="0" aria-label="Taille de la liste" title="Glisser pour changer la taille de la liste, double-clic pour revenir à la taille de départ"></div>
-<div id="wrap"><div id="map"></div><p id="msg" role="status">Active ta position, cherche une ville dans les réglages, ou déplace la carte.</p></div>
+<div id="wrap"><div id="map"></div><p id="msg" role="status">Active ta position, cherche une ville, ou déplace la carte.</p></div>
 <dialog id="panel" aria-labelledby="pt">
-<div class="top"><h2 id="pt">Recherche et filtres</h2><button id="close" class="x" type="button" aria-label="Fermer">✕</button></div>
-<form id="f"><input id="q" type="search" placeholder="Ville ou adresse" aria-label="Ville ou adresse" autocomplete="off" required minlength="3"><button>Chercher</button></form>
-<div class="row">
-<label>Trier par<select id="sort"><option value="dist">Distance</option><option value="price">Prix</option></select></label>
-<label>Rayon<select id="radius"><option value="5">5 km</option><option value="10">10 km</option><option value="20" selected>20 km</option><option value="30">30 km</option><option value="50">50 km</option></select></label>
-<label>GPS<select id="nav"><option value="google">Google</option><option value="waze">Waze</option><option value="apple">Plans</option></select></label>
-</div>
-<div class="row"><label>Apparence<select id="theme"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
-<label>Fond de carte<select id="base"><option value="google">Style Google Maps</option><option value="ign">Plan IGN</option></select></label></div>
-<button id="ohome" type="button">Adresse du domicile</button>
+<div class="top"><h2 id="pt">Chercher des stations</h2><button id="close" class="x" type="button" aria-label="Fermer">✕</button></div>
+<form id="f">
+<label>Autour de<input id="q" type="search" placeholder="Ma position, ou une ville" autocomplete="off" minlength="3" enterkeyhint="search"></label>
+<div><span id="lr">Dans un rayon de (km)</span><select id="radius" class="seg" aria-labelledby="lr"><option value="5">5</option><option value="10">10</option><option value="20" selected>20</option><option value="30">30</option><option value="50">50</option></select></div>
+<div><span id="ls">Afficher en premier</span><select id="sort" class="seg" aria-labelledby="ls"><option value="dist">Les plus proches</option><option value="price">Les moins chères</option></select></div>
+<button class="main">Voir les stations</button>
+</form>
+<details id="more"><summary>Réglages</summary>
+<button id="ohome" class="set" type="button">Domicile<span id="hstate"></span></button>
+<label class="set">Ouvrir l'itinéraire avec<select id="nav"><option value="google">Google Maps</option><option value="waze">Waze</option><option value="apple">Plans</option></select></label>
+<label class="set">Apparence<select id="theme"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
+<label class="set">Fond de carte<select id="base"><option value="google">Style Google</option><option value="ign">Plan IGN</option></select></label>
 <p class="scale">Moins cher<i></i>Plus cher</p>
-<button id="done" class="main" type="button">Voir les stations</button>
 <p class="src">Sources : © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, IGN, <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, <a href="https://www.prix-carburants.gouv.fr" target="_blank" rel="noopener">prix-carburants.gouv.fr</a>, <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, <a href="https://github.com/Aohzan/hass-prixcarburant" target="_blank" rel="noopener">hass-prixcarburant</a></p>
+</details>
 </dialog>
 <dialog id="ptrip" aria-labelledby="tt">
 <form id="ft">
@@ -480,8 +487,9 @@ upright();
 // Seul un vrai changement d'écran redimensionne la carte ; elle ne se recentre que si la largeur change
 addEventListener('resize',()=>resize());
 addEventListener('resize',()=>map.invalidateSize({animate:false,pan:map.getSize().x!==$('map').clientWidth}));
+// Champ vide : autour de ma position
 $('f').onsubmit=async e=>{
-  e.preventDefault();$('panel').close();const q=$('q').value.trim();if(q.length<3)return say('Écris au moins 3 lettres.',true);
+  e.preventDefault();radius0=null;$('panel').close();const q=$('q').value.trim();if(!q)return locate();if(q.length<3)return say('Écris au moins 3 lettres.',true);
   say('Recherche du lieu…');
   try{
     const r=await fetch(GEO+'?'+new URLSearchParams({q,limit:1}));if(!r.ok)throw 0;
@@ -501,9 +509,17 @@ const panel=$('panel');
 const count=()=>{const n=($('sort').value!=='dist')+($('radius').value!=='20');$('n').hidden=!n;$('n').textContent=n};
 count();
 const ptrip=$('ptrip');
-$('open').onclick=()=>panel.showModal();
+// Le rayon choisi s'applique à la fermeture, pour ne lancer qu'une seule recherche
+let radius0=null;
+$('open').onclick=()=>{radius0=$('radius').value;$('more').open=false;$('hstate').textContent=home?'Modifier':'Ajouter';panel.showModal()};
+panel.onclose=()=>{if(radius0&&radius0!==$('radius').value&&last&&!last.bounds)search(last.center,+$('radius').value);radius0=null};
+for(const s of document.querySelectorAll('select.seg')){
+  const g=document.createElement('div');g.className='segs';g.setAttribute('role','radiogroup');g.setAttribute('aria-labelledby',s.getAttribute('aria-labelledby'));
+  for(const o of s.options){const l=document.createElement('label'),i=document.createElement('input');i.type='radio';i.name='seg-'+s.id;i.value=o.value;i.checked=o.selected;i.onchange=()=>{s.value=o.value;s.onchange()};l.append(i,o.text);g.append(l)}
+  s.hidden=true;s.after(g);
+}
 $('otrip').onclick=()=>ptrip.showModal();
-$('close').onclick=$('done').onclick=()=>panel.close();
+$('close').onclick=()=>panel.close();
 $('closet').onclick=()=>ptrip.close();ptrip.onclose=()=>{$('tnote').hidden=true};
 // Domicile : gardé uniquement dans ce navigateur, jamais dans le code
 let home=null;const phome=$('phome'),HINT='Ton adresse reste enregistrée sur cet appareil.';
@@ -540,7 +556,7 @@ $('fh').onsubmit=async e=>{
 };
 for(const d of[panel,ptrip,phome])d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)d.close()}};
 $('ft').onsubmit=e=>{e.preventDefault();ptrip.close();const to=$('to').value.trim();findTrip(home&&/^(domicile|maison)$/i.test(to)?{at:home.at,name:'Domicile'}:to,$('from').value.trim(),+$('range').value||0)};
-for(const k of PREFS)$(k).onchange=()=>{save();count();if(k==='theme')paint();else if(k==='base')showBase();else if(k==='radius'){if(last&&!last.bounds)search(last.center,+$('radius').value)}else if(all.length)render()};
+for(const k of PREFS)$(k).onchange=()=>{save();count();if(k==='theme')paint();else if(k==='base')showBase();else if(k!=='radius'&&all.length)render()};
 
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 
