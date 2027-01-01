@@ -14,4 +14,6 @@ La page est dans `index.html` et les enseignes dans `enseignes.json`. Aucune ins
 - Recherche de lieux : Nominatim et IGN
 - Itinéraires et détours : [OSRM](https://project-osrm.org)
 
+L'adresse du domicile est gardée uniquement dans le navigateur de l'appareil.
+
 La position et les lieux saisis sont envoyés à ces services pour faire la recherche. Les réglages restent sur l'appareil.

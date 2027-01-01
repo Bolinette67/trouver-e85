@@ -28,9 +28,9 @@ button{cursor:pointer}
 .main,a.go{background:var(--g);color:var(--on);border:0;font-weight:600}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
 form,.row{display:flex;gap:8px}form input{flex:1}
-.bar{display:flex;gap:8px}.bar button{padding:0 10px;font-size:15px;white-space:nowrap}.bar .main{flex:1}#n{margin-left:8px;padding:1px 7px;border-radius:10px;background:var(--g);color:var(--on);font-size:13px;font-weight:700}
+.bar{display:flex;gap:8px}.bar button{padding:0 10px;font-size:15px;white-space:nowrap}.bar .main{flex:1;padding:0 4px}.bar #home{flex:none;width:44px;padding:0;display:grid;place-items:center}#home svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#open{position:relative}#n{position:absolute;top:-5px;right:-3px;padding:1px 7px;border-radius:10px;background:var(--g);color:var(--on);font-size:13px;font-weight:700}
 dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background:var(--bg);color:var(--ink);box-shadow:0 8px 40px #0006}dialog[open]{display:grid;gap:14px}dialog::backdrop{background:#0007}
-#ft{display:grid;gap:14px}#ft>label{font-size:13px;color:var(--soft)}#ft input{width:100%;display:block;color:var(--ink);font-size:16px}
+#ft,#fh{display:grid;gap:14px}#ft>label,#fh>label{font-size:13px;color:var(--soft)}#ft input,#fh input{width:100%;display:block;color:var(--ink);font-size:16px}
 .top{display:flex;justify-content:space-between;align-items:center}h2{font-size:20px;margin:0}.x{width:44px;padding:0}
 .row label{flex:1;font-size:13px;color:var(--soft)}.row select,.row input{width:100%;display:block;color:var(--ink);font-size:16px}
 #msg{margin:0;padding:10px 16px;font-size:14px;color:var(--soft)}#msg.err{color:var(--warn);font-weight:600}
@@ -68,7 +68,7 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 <aside>
 <header>
 <h1>Trouver de l'E85</h1>
-<div class="bar"><button id="loc" class="main" type="button">Autour de moi</button><button id="otrip" type="button" aria-haspopup="dialog">Mon trajet</button><button id="open" type="button" aria-haspopup="dialog">Filtres<span id="n" hidden></span></button></div>
+<div class="bar"><button id="loc" class="main" type="button">Autour de moi</button><button id="home" type="button" aria-label="Stations sur le trajet vers mon domicile" title="Vers mon domicile"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button><button id="otrip" type="button" aria-haspopup="dialog">Mon trajet</button><button id="open" type="button" aria-haspopup="dialog">Filtres<span id="n" hidden></span></button></div>
 </header>
 <p id="msg" role="status">Active ta position, cherche une ville dans Filtres, ou déplace la carte.</p>
 <ul id="list"></ul>
@@ -88,6 +88,7 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 </div>
 <div class="row"><label>Apparence<select id="theme"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
 <label>Fond de carte<select id="base"><option value="google">Style Google Maps</option><option value="ign">Plan IGN</option></select></label></div>
+<button id="ohome" type="button">Adresse du domicile</button>
 <p class="scale">Moins cher<i></i>Plus cher</p>
 <button id="done" class="main" type="button">Voir les stations</button>
 <p class="src">Sources : © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, IGN, <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, <a href="https://www.prix-carburants.gouv.fr" target="_blank" rel="noopener">prix-carburants.gouv.fr</a>, <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, <a href="https://github.com/Aohzan/hass-prixcarburant" target="_blank" rel="noopener">hass-prixcarburant</a></p>
@@ -97,11 +98,21 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 <div class="top"><h2 id="tt">Stations sur mon trajet</h2><button id="closet" class="x" type="button" aria-label="Fermer">✕</button></div>
 <label>Destination<input id="to" type="search" placeholder="Ville ou adresse" autocomplete="off" required minlength="2"></label>
 <label>Départ<input id="from" type="search" placeholder="Ma position" autocomplete="off"></label>
+<label>Autonomie restante en km (facultatif)<input id="range" type="number" inputmode="numeric" min="10" max="1500" step="1" placeholder="Ex. 120"></label>
 <div class="row">
 <label>Détour maximum<select id="tmax"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="20">20 min</option></select></label>
 <label>Trier par<select id="tsort"><option value="detour">Détour</option><option value="km">Ordre du trajet</option><option value="price">Prix</option></select></label>
 </div>
 <button class="main">Trouver les stations</button>
+</form>
+</dialog>
+<dialog id="phome" aria-labelledby="th">
+<form id="fh">
+<div class="top"><h2 id="th">Mon domicile</h2><button id="closeh" class="x" type="button" aria-label="Fermer">✕</button></div>
+<label>Adresse<input id="addr" type="search" placeholder="Numéro, rue, code postal" autocomplete="street-address" required minlength="5"></label>
+<p id="hmsg" class="src" role="status"></p>
+<button class="main">Enregistrer</button>
+<button id="hdel" type="button" hidden>Effacer l'adresse</button>
 </form>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
@@ -244,9 +255,13 @@ const clearTL=live(()=>seen().l+10,()=>66+notch()),clearBR=live(()=>10,()=>{cons
 function render(){
   stations=[...all];
   if(trip){
-    const max=+$('tmax').value;stations=all.filter(s=>s.detour<=max);
-    trip.near=!stations.length;if(trip.near)stations=[...all].sort((a,b)=>a.detour-b.detour).slice(0,3);
-    const k=$('tsort').value;stations.sort((a,b)=>a[k]-b[k]||a.detour-b.detour||a.km-b.km);
+    // Avec une autonomie : rester hors réserve si possible, et viser la fin du réservoir (dernier tiers) en premier
+    const max=+$('tmax').value,ok=trip.range?all.filter(s=>s.km<=trip.safe):all,pool=ok.length?ok:all;
+    trip.low=!ok.length&&all.length>0;trip.need=trip.range&&trip.length>trip.safe;
+    stations=pool.filter(s=>s.detour<=max);
+    trip.near=!stations.length;if(trip.near)stations=[...pool].sort((a,b)=>a.detour-b.detour).slice(0,3);
+    const k=$('tsort').value,late=s=>trip.need&&!trip.low&&s.km>=trip.safe*2/3?0:1;
+    stations.sort((a,b)=>(k==='km'?0:late(a)-late(b))||a[k]-b[k]||a.detour-b.detour||a.km-b.km);
   }else{
     for(const s of stations)s.km=km(origin,s);
     const k={price:'price',dist:'km'}[$('sort').value];stations.sort((a,b)=>a[k]-b[k]||a.km-b.km);
@@ -261,7 +276,13 @@ function render(){
     m.on('click',()=>pick(s.id,'map'));
   });
   $('list').innerHTML=stations.map((s,i)=>`<li data-id="${esc(s.id)}"><span class="num${s.hw?' hw':''}" ${tint(s)}>${i+1}</span><button class="name" type="button">${esc(label(s))}</button><span class="sub">${where(s)} · <b>${fr(s.price,3)} €/L</b></span>${go(s)}</li>`).join('');
-  if(trip)say(!stations.length?`${trip.title} : aucune station E85 trouvée le long du trajet.`:trip.near?`${trip.title} : rien à moins de ${$('tmax').value} min de détour. Voici les plus proches.`:`${trip.title} : ${stations.length} station${stations.length>1?'s':''}`,trip.near);
+  if(trip){
+    const n=stations.length,T=trip.title,R=trip.range;
+    if(!n)say(R?`${T} : aucune station E85 accessible avec ${R} km d’autonomie.`:`${T} : aucune station E85 trouvée le long du trajet.`,true);
+    else if(trip.low)say(`${T} : attention, aucune station avant la réserve. Celles-ci sont juste à portée.`,true);
+    else if(trip.near)say(`${T} : rien à moins de ${$('tmax').value} min de détour. Voici les plus proches.`,true);
+    else say(`${T} : ${n} station${n>1?'s':''}`+(!R?'':trip.need?` à moins de ${trip.safe} km${$('tsort').value==='km'?'':', les mieux placées d’abord'}`:`. Ton autonomie suffit pour arriver.`));
+  }
   else if(stations.length)say(`${stations.length} station${stations.length>1?'s':''} E85${origin===me?'':' (distances depuis le lieu cherché)'}`);
   else say('Aucune station E85 ici. Élargis le rayon ou la zone.',true);
   declutter();if(selected)mark();fillBrands();
@@ -344,19 +365,26 @@ function corridor(list,line){
   for(const o of near)((n[o.bin]=(n[o.bin]||0)+1)<=3?first:rest).push(o);
   return[...first,...rest].slice(0,98).map(o=>o.s);
 }
-async function findTrip(to,from){
+// Début de l'itinéraire, sur max km
+function reach(line,max){
+  const X=Math.cos(line[line.length>>1][1]*Math.PI/180)*111.32;let d=0,i=1;
+  for(;i<line.length;i++){d+=Math.hypot((line[i][0]-line[i-1][0])*X,(line[i][1]-line[i-1][1])*110.57);if(d>max)break}
+  return line.slice(0,Math.max(2,i));
+}
+// range : autonomie restante en km (0 = non précisée), dont 10 % gardés en réserve
+async function findTrip(to,from,range=0){
   const c=begin(),NO='Calcul d’itinéraire indisponible. Réessaie dans un instant.';$('zone').hidden=true;
   try{
     say(from?'Recherche des lieux…':'Localisation en cours…');
     const A=from?await place(from,c):{at:await position(),name:'Moi'};
     if(c!==ctrl)return;
     if(from)await wait(1000);
-    const B=await place(to,c),ll=p=>p[1].toFixed(5)+','+p[0].toFixed(5);
+    const B=typeof to==='string'?await place(to,c):to,ll=p=>p[1].toFixed(5)+','+p[0].toFixed(5);
     say('Calcul de l’itinéraire…');
     const R=(await json(`${OSRM}/route/v1/driving/${ll(A.at)};${ll(B.at)}?overview=full&geometries=geojson`,c,`Pas d’itinéraire en voiture trouvé vers ${B.name}.`)).routes?.[0];
     if(!R)throw Error(`Pas d’itinéraire en voiture trouvé vers ${B.name}.`);
     say('Recherche des stations sur le trajet…');
-    const[list]=await Promise.all([everyStation(c),wait(1000),ready]),near=corridor(list,R.geometry.coordinates);
+    const[list]=await Promise.all([everyStation(c),wait(1000),ready]),way=range?reach(R.geometry.coordinates,range):R.geometry.coordinates,near=corridor(list,way);
     if(near.length){
       // Temps exacts départ → station, puis station → arrivée. Une requête par seconde au plus.
       say('Calcul des détours…');
@@ -367,12 +395,12 @@ async function findTrip(to,from){
     }
     if(c!==ctrl)return;
     const m=Math.round(R.duration/60),h=Math.floor(m/60);
-    trip={a:A.at,b:B.at,own:!from,title:`${A.name} → ${B.name} (${h?`${h} h ${String(m%60).padStart(2,'0')}`:`${m} min`})`};
-    last=null;all=near.filter(s=>s.ok);selected=null;map.closePopup();path.clearLayers();
+    trip={a:A.at,b:B.at,own:!from,range,safe:Math.floor(range*.9),length:R.distance/1000,title:`${A.name} → ${B.name} (${h?`${h} h ${String(m%60).padStart(2,'0')}`:`${m} min`})`};
+    last=null;all=near.filter(s=>s.ok&&(!range||s.km<=range));selected=null;map.closePopup();path.clearLayers();
     const line=L.polyline(R.geometry.coordinates.map(([x,y])=>[y,x]),{color:'#3d5afe',weight:5,opacity:.7,interactive:false}).addTo(path);
     L.circleMarker(B.at,{radius:9,color:'#fff',weight:3,fillColor:'#111',fillOpacity:1}).bindTooltip(esc(B.name)).addTo(path);
     if(from)L.circleMarker(A.at,{radius:9,color:'#fff',weight:3,fillColor:'#14161c',fillOpacity:1}).bindTooltip(esc(A.name)).addTo(path);
-    fit(line.getBounds(),30);$('zone').hidden=true;render();
+    fit(range?L.latLngBounds(way.map(([x,y])=>[y,x])):line.getBounds(),30);$('zone').hidden=true;render();
   }catch(e){if(c===ctrl&&e.name!=='AbortError')say(e.message,true)}
 }
 
@@ -436,8 +464,34 @@ $('open').onclick=()=>panel.showModal();
 $('otrip').onclick=()=>ptrip.showModal();
 $('close').onclick=$('done').onclick=()=>panel.close();
 $('closet').onclick=()=>ptrip.close();
-for(const d of[panel,ptrip])d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)d.close()}};
-$('ft').onsubmit=e=>{e.preventDefault();ptrip.close();findTrip($('to').value.trim(),$('from').value.trim())};
+// Domicile : gardé uniquement dans ce navigateur, jamais dans le code
+let home=null;const phome=$('phome'),HINT='Ton adresse reste enregistrée sur cet appareil.';
+let thenGo=false;try{home=JSON.parse(localStorage.e85home||'null')}catch{}
+function askHome(go){thenGo=go;$('addr').value=home?.label||'';$('hmsg').textContent=HINT;$('hdel').hidden=!home;phome.showModal()}
+// Déjà chez soi : pas de trajet à calculer, on cherche simplement autour
+async function goHome(){
+  const c=begin(),at=home.at;say('Localisation en cours…');
+  try{await position();if(c!==ctrl)return;if(map.distance(me,at)<2000)search(me,+$('radius').value);else findTrip({at,name:'Domicile'},'')}
+  catch(e){if(c===ctrl)say(e.message,true)}
+}
+$('home').onclick=()=>home?goHome():askHome(true);
+$('ohome').onclick=()=>{panel.close();askHome(false)};
+$('closeh').onclick=()=>phome.close();
+$('hdel').onclick=()=>{home=null;try{localStorage.removeItem('e85home')}catch{}phome.close()};
+$('fh').onsubmit=async e=>{
+  e.preventDefault();$('hmsg').textContent='Recherche de l’adresse…';
+  try{
+    const r=await fetch(GEO+'?'+new URLSearchParams({q:$('addr').value.trim(),limit:1}));if(!r.ok)throw 0;
+    const f=(await r.json()).features?.[0];
+    if(!phome.open)return;
+    if(!f||f.properties.score<.5){$('hmsg').textContent='Adresse introuvable. Vérifie la rue et le code postal.';return}
+    home={at:[f.geometry.coordinates[1],f.geometry.coordinates[0]],label:f.properties.label};
+    try{localStorage.e85home=JSON.stringify(home)}catch{}
+    phome.close();if(thenGo)goHome();else say(`Domicile enregistré : ${home.label}`);
+  }catch{$('hmsg').textContent='Recherche d’adresse indisponible. Réessaie dans un instant.'}
+};
+for(const d of[panel,ptrip,phome])d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)d.close()}};
+$('ft').onsubmit=e=>{e.preventDefault();ptrip.close();const to=$('to').value.trim();findTrip(home&&/^(domicile|maison)$/i.test(to)?{at:home.at,name:'Domicile'}:to,$('from').value.trim(),+$('range').value||0)};
 for(const k of PREFS)$(k).onchange=()=>{save();count();if(k==='theme')paint();else if(k==='base')showBase();else if(k==='radius'){if(last&&!last.bounds)search(last.center,+$('radius').value)}else if(all.length){map.closePopup();render()}};
 
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
