@@ -44,10 +44,10 @@ dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background
 #list{list-style:none;margin:0;padding:0 0 calc(24px + env(safe-area-inset-bottom));overflow-y:auto;flex:1}
 #list li{padding:14px 16px;border-top:1px solid var(--line);display:grid;grid-template-columns:32px 1fr auto;gap:2px 12px;align-items:start;cursor:pointer}
 #list.mini{scroll-snap-type:y mandatory}#list.mini li{scroll-snap-align:start}#list li.on{background:var(--sel)}
-#list button.name{all:unset;cursor:pointer;font-weight:600}#list button.name:focus-visible{outline:3px solid var(--g)}
-.line{grid-column:2;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.line small{font-size:13px;color:var(--soft)}.line .best{padding:0 8px;border-radius:9px;background:var(--g);color:#fff;font-weight:600}
+#list button.name{all:unset;cursor:pointer;overflow:hidden;text-overflow:ellipsis}#list button.name:focus-visible{outline:3px solid var(--g)}
+.line{grid-column:2;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.km{font-size:21px;line-height:1.25;letter-spacing:-.3px}.det,.eta{font-size:16px;font-weight:600}.det{color:light-dark(#a84b00,#ffb35c)}.det.none{color:light-dark(#08734f,#4fd0a0)}.eta{color:var(--soft)}.line .best{align-self:center;padding:0 8px;border-radius:9px;background:var(--g);color:#fff;font-size:12px;font-weight:600}
 .num{grid-row:1/3;display:grid;place-items:center;height:32px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:14px}.num.hw{border-radius:9px}
-.sub{font-size:15px;color:var(--soft)}.sub b{color:var(--ink)}#list .num{align-self:center}
+.sub{display:flex;gap:4px;font-size:14px;color:var(--soft);white-space:nowrap}.sub span{flex:none}#list .num{align-self:center}
 .go{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;text-decoration:none;align-self:center;grid-column:3;grid-row:1/3}.sub{grid-column:2}
 /* La carte passe sous la caméra, les boutons restent dans la zone visible */
 #wrap{position:relative;padding-top:env(safe-area-inset-top)}#map{position:absolute;inset:0;z-index:0}
@@ -282,10 +282,10 @@ function render(){
     for(const s of stations)s.km=s.road??km(origin,s);
     const k={price:'price',dist:'km'}[$('sort').value];stations.sort((a,b)=>a[k]-b[k]||a.km-b.km);
   }
-  const where=s=>`${s.time?`<b>${span(s.time)}</b> · `:''}${fr(s.km,s.km<20?1:0)} km`;
   // Station conseillée : dans le dernier tiers de l'autonomie, le moins de détour puis le moins cher
   const best=trip?.need&&!trip.low?stations.filter(s=>s.km>=trip.safe*2/3).sort((a,b)=>a.detour-b.detour||a.price-b.price)[0]:null;
-  const extra=s=>trip?`<small>${s.detour?`détour ${s.detour} min`:'sans détour'}</small>${s===best?'<small class="best">conseillée</small>':''}`:'';
+  // Ordre de lecture : distance, détour, temps, puis enseigne et prix
+  const head=s=>`<b class="km">${fr(s.km,s.km<20?1:0)} km</b>`+(!trip?s.time?`<span class="eta">${span(s.time)}</span>`:'':s.detour?`<span class="det">+${s.detour} min de détour</span>`:'<span class="det none">sans détour</span>')+(s===best?'<small class="best">conseillée</small>':'');
   pins.clearLayers();markers={};
   const ps=stations.map(s=>s.price).sort((a,b)=>a-b),q=f=>ps[Math.floor(f*(ps.length-1))];
   const tint=s=>{const[bg,fg]=s.price<=q(.2)?['#12b5a6','#17181c']:s.price<=q(.45)?['#8bc926','#17181c']:s.price<=q(.7)?['#ffc02e','#17181c']:s.price<=q(.9)?['#ff8126','#17181c']:['#e5344a','#fff'];return`style="background:${bg};color:${fg}"`};
@@ -293,13 +293,13 @@ function render(){
     const m=markers[s.id]=L.marker([s.lat,s.lon],{zIndexOffset:i?0:9999,title:label(s),icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="pin${s.hw?' hw':''}" ${tint(s)}>${i+1}</span>`})}).addTo(pins);
     m.on('click',()=>pick(s.id,'map'));
   });
-  $('list').innerHTML=stations.map((s,i)=>`<li data-id="${esc(s.id)}"><span class="num${s.hw?' hw':''}" ${tint(s)}>${i+1}</span><span class="line"><button class="name" type="button">${esc(label(s))}</button>${extra(s)}</span><span class="sub">${where(s)} · <b>${fr(s.price,3)} €/L</b></span>${go(s)}</li>`).join('');
+  $('list').innerHTML=stations.map((s,i)=>`<li data-id="${esc(s.id)}"><span class="num${s.hw?' hw':''}" ${tint(s)}>${i+1}</span><span class="line">${head(s)}</span><span class="sub">${trip&&s.time?`<span>${span(s.time)} ·</span>`:''}<button class="name" type="button">${esc(label(s))}</button><span>· ${fr(s.price,3)} €/L</span></span>${go(s)}</li>`).join('');
   if(trip){
     const n=stations.length,T=trip.title,R=trip.range;
     if(!n)say(R?`${T} : aucune station E85 accessible avec ${R} km d’autonomie.`:`${T} : aucune station E85 trouvée le long du trajet.`,true);
     else if(trip.low)say(`${T} : attention, aucune station avant la réserve. Celles-ci sont juste à portée.`,true);
     else if(trip.near)say(`${T} : rien à moins de ${$('tmax').value} min de détour. Voici les plus proches.`,'info');
-    else if(best)say(`${T} : station conseillée, la n° ${stations.indexOf(best)+1}`,'info');
+    else if(best)say(`${T} : station conseillée, la n° ${stations.indexOf(best)+1}`,'info');
     else say(R&&!trip.need?'Ton autonomie suffit pour arriver.':`${T} : ${n} station${n>1?'s':''}`,R&&!trip.need?'info':'quiet');
   }
   else if(stations.length)say(origin===me?`${stations.length} station${stations.length>1?'s':''} E85`:'Temps et distances depuis le lieu cherché',origin===me?'quiet':'info');
