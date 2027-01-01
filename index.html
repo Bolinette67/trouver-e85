@@ -6,10 +6,11 @@
 <meta name="theme-color" content="#14161c">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Trouver de l'E85</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233d5afe'/%3E%3Cpath d='M16 5c5 7 8 10 8 14a8 8 0 0 1-16 0c0-4 3-7 8-14z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2322335c'/%3E%3Cpath d='M16 5c5 7 8 10 8 14a8 8 0 0 1-16 0c0-4 3-7 8-14z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14161c);--ink:light-dark(#14161c,#f3f4f8);--soft:light-dark(#626775,#a0a6b8);--line:light-dark(#e6e8ef,#2a2e3a);--fill:light-dark(#f1f3f8,#222632);--g:#3d5afe;--on:#fff;--sel:light-dark(#eceffe,#20274a);--warn:light-dark(#c2331a,#ff8a70);--hw:#d93a16}
+:root{color-scheme:light;--bg:light-dark(#fff,#12141c);--ink:light-dark(#1b2540,#f2f4fb);--soft:light-dark(#5f6678,#a3a9bd);--line:light-dark(#e7e9ef,#272b3a);--fill:light-dark(#f0f2f7,#222636);--g:light-dark(#22335c,#4a66d4);--on:#fff;--sel:light-dark(#eaeffa,#232b47);--warn:light-dark(#c2331a,#ff8a70);--edge:light-dark(#fff,#12141c);--mark:light-dark(#1b2540,#fff)}
+:root[data-dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;height:100dvh;display:grid;grid-template:minmax(0,1fr)/var(--w,33.3%) 12px minmax(0,1fr);background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 aside{display:flex;flex-direction:column;overflow:hidden}
@@ -31,25 +32,26 @@ dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background
 #list li{padding:14px 16px;border-top:1px solid var(--line);display:grid;grid-template-columns:32px 1fr auto;gap:2px 12px;align-items:start;cursor:pointer}
 #list li.on{background:var(--sel)}
 #list button.name{all:unset;cursor:pointer;font-weight:600}#list button.name:focus-visible{outline:3px solid var(--g)}
-.num{grid-row:1/3;display:grid;place-items:center;height:32px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:14px}.num.hw{background:var(--hw);border-radius:10px}
+.num{grid-row:1/3;display:grid;place-items:center;height:32px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:14px}.num.hw{border-radius:9px;box-shadow:0 0 0 2px var(--mark)}
 .sub{font-size:15px;color:var(--soft)}.sub b{color:var(--ink)}#list .num{align-self:center}
-.go{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:14px;text-decoration:none;align-self:center;grid-column:3;grid-row:1/3}.sub{grid-column:2}
+.go{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;text-decoration:none;align-self:center;grid-column:3;grid-row:1/3}.sub{grid-column:2}
 #wrap{position:relative;container-type:size}#map{position:absolute;inset:0;z-index:0}
 #zone{position:absolute;z-index:1;top:12px;left:50%;transform:translateX(-50%);box-shadow:0 2px 10px #0005;border-radius:22px;white-space:nowrap}
-.pin{display:grid;place-items:center;width:30px;height:30px;transform:translate(-50%,-50%);background:var(--g);color:#fff;border:2px solid #fff;border-radius:50%;font:700 14px/1 system-ui;box-shadow:0 1px 5px #0006}.pin.hw{background:var(--hw);border-radius:10px}
-.pin.dot:not(.on){width:14px;height:14px;font-size:0}.pin.on{box-shadow:0 0 0 4px #14161c,0 0 0 6px #fff}
+.pin{display:grid;place-items:center;width:30px;height:30px;transform:translate(-50%,-50%);background:var(--g);color:#fff;border:2px solid var(--edge);border-radius:50%;font:700 14px/1 system-ui;box-shadow:0 1px 5px #0006}.pin.hw{border-color:var(--mark);border-radius:9px}.pin.hw.dot:not(.on){border-radius:4px}
+.pin.dot:not(.on){width:14px;height:14px;font-size:0}.pin.on{box-shadow:0 0 0 4px var(--mark),0 0 0 6px var(--edge)}
 #tools{position:absolute;z-index:1;top:12px;right:12px;display:grid;gap:8px}#tools button{width:44px;padding:0;background:var(--bg);display:grid;place-items:center;box-shadow:0 2px 8px #0004}
 #toast{position:absolute;z-index:1;left:64px;right:64px;bottom:76px;margin:0 auto;width:fit-content;padding:8px 14px;border-radius:10px;background:var(--bg);font-size:14px;box-shadow:0 2px 8px #0004}
 #tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#zone{font-size:15px}
-.leaflet-popup-content a.go{color:#fff;margin-top:10px;width:100%}
+.go svg{width:20px;height:20px;fill:currentColor;margin:1px 2px 0 0}.leaflet-popup-content a.go{color:#fff}.pop{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .leaflet-container{font:inherit;background:var(--fill)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg);color:var(--ink)}.leaflet-popup-content-wrapper{border-radius:18px}.leaflet-popup-content{margin:14px 18px;font-size:15px;min-width:130px}.leaflet-popup-content b{font-size:17px}
 .leaflet-container a.leaflet-popup-close-button{color:var(--soft)}
 #map .leaflet-bar,#map .leaflet-control-layers{border:0;border-radius:14px;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:0 2px 8px #0004}#map .leaflet-bar a{background:var(--bg);color:var(--ink);border-color:var(--line)}
-#map .leaflet-control-attribution{background:var(--bg);color:var(--soft);transition:opacity .5s}#map .leaflet-control-attribution.off{opacity:0;pointer-events:none}.src{margin:0;font-size:13px;color:var(--soft)}a{color:light-dark(#3048d8,#9db0ff)}
+#map .leaflet-control-attribution{font-size:11px;background:var(--bg);color:var(--soft);transition:opacity .5s}#map .leaflet-control-attribution.off{opacity:0;pointer-events:none}.src{margin:0;font-size:13px;color:var(--soft)}a{color:light-dark(#3048d8,#9db0ff)}
 /* Fond de carte discret pour faire ressortir les stations */
-.leaflet-tile-pane{filter:grayscale(.8) brightness(1.04)}
-@media(prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) grayscale(.75) brightness(.95) contrast(.88)}.leaflet-control-layers-toggle{filter:invert(1)}}
+.leaflet-tile-pane{filter:saturate(.45) brightness(1.05)}
+[data-dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) grayscale(.75) brightness(.95) contrast(.88)}[data-dark] .leaflet-control-layers-toggle{filter:invert(1)}
+.scale{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;color:var(--soft)}.scale i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#12b5a6,#8bc926,#ffc02e,#ff8126,#e5344a)}
 body.full{display:block}body.full aside,body.full #grip{display:none}body.full #wrap{height:100dvh}
 /* Petite carte : boutons côte à côte, zoom avec les doigts */
 @container (max-height:270px){#tools{grid-auto-flow:column}#zone{left:12px;transform:none}.leaflet-control-zoom{display:none}}
@@ -81,6 +83,8 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 <label>Rayon<select id="radius"><option value="5">5 km</option><option value="10">10 km</option><option value="20" selected>20 km</option><option value="30">30 km</option><option value="50">50 km</option></select></label>
 <label>GPS<select id="nav"><option value="google">Google</option><option value="waze">Waze</option><option value="apple">Plans</option></select></label>
 </div>
+<div class="row"><label>Apparence<select id="theme"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label></div>
+<p class="scale">Moins cher<i></i>Plus cher</p>
 <button id="done" class="main" type="button">Voir les stations</button>
 <p class="src">Sources : © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, IGN, <a href="https://www.prix-carburants.gouv.fr" target="_blank" rel="noopener">prix-carburants.gouv.fr</a>, <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, <a href="https://github.com/Aohzan/hass-prixcarburant" target="_blank" rel="noopener">hass-prixcarburant</a></p>
 </dialog>
@@ -106,9 +110,17 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const fr=(n,d)=>n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 
 // Réglages mémorisés sur l'appareil
-const PREFS=['sort','radius','nav','tmax','tsort'];
+const PREFS=['sort','radius','nav','tmax','tsort','theme'];
 try{const p=JSON.parse(localStorage.e85||'{}');for(const k of PREFS)if(p[k]&&[...$(k).options].some(o=>o.value===p[k]))$(k).value=p[k]}catch{}
 const save=()=>{try{localStorage.e85=JSON.stringify(Object.fromEntries(PREFS.map(k=>[k,$(k).value])))}catch{}};
+
+// Apparence : suit le téléphone, ou choix fixe
+const night=matchMedia('(prefers-color-scheme:dark)');
+function paint(){
+  const d=$('theme').value==='dark'||$('theme').value==='auto'&&night.matches;
+  document.documentElement.toggleAttribute('data-dark',d);document.querySelector('meta[name=theme-color]').content=d?'#12141c':'#ffffff';
+}
+paint();night.addEventListener('change',paint);
 
 const map=L.map('map',{zoomControl:false}).setView([46.6,2.4],6);
 L.control.zoom({position:'bottomright'}).addTo(map);
@@ -132,7 +144,7 @@ let timer;const toast=()=>{clearTimeout(timer);const t=$('toast');t.textContent=
 const km=(a,s)=>map.distance(a,[s.lat,s.lon])/1000;
 // Sur un trajet, Google Maps reçoit la station en étape puis la destination. Waze et Plans vont à la station.
 const route=s=>({google:'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(trip?`&destination=${trip.b}&waypoints=${s.lat},${s.lon}${trip.own?'':`&origin=${trip.a}`}`:`&destination=${s.lat},${s.lon}`),waze:`https://waze.com/ul?ll=${s.lat},${s.lon}&navigate=yes`,apple:`https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`})[$('nav').value];
-const go=s=>`<a class="go" target="_blank" rel="noopener" href="${route(s)}">Y aller</a>`;
+const go=s=>`<a class="go" target="_blank" rel="noopener" href="${route(s)}" aria-label="Itinéraire vers ${esc(label(s))}" title="Itinéraire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 2.6a1 1 0 0 0-1.1-.2L2.9 9.9a1 1 0 0 0 .1 1.9l7.3 1.9 1.9 7.3a1 1 0 0 0 1.9.1l7.5-17.4a1 1 0 0 0-.2-1.1z"/></svg></a>`;
 // Enseignes : fichier local (numéro officiel → enseigne), complété par OpenStreetMap
 const brands={};
 const ready=fetch('enseignes.json').then(r=>r.ok?r.json():{}).then(d=>{for(const b in d)for(const id of d[b])brands[id]=b}).catch(()=>{});
@@ -194,12 +206,14 @@ function render(){
   }
   const where=s=>trip?`<b>+${s.detour} min</b> · ${fr(s.km,0)} km`:`${fr(s.km,1)} km`;
   pins.clearLayers();markers={};
+  const ps=stations.map(s=>s.price).sort((a,b)=>a-b),q=f=>ps[Math.floor(f*(ps.length-1))];
+  const tint=s=>{const[bg,fg]=s.price<=q(.2)?['#12b5a6','#17181c']:s.price<=q(.45)?['#8bc926','#17181c']:s.price<=q(.7)?['#ffc02e','#17181c']:s.price<=q(.9)?['#ff8126','#17181c']:['#e5344a','#fff'];return`style="background:${bg};color:${fg}"`};
   stations.forEach((s,i)=>{
-    const m=markers[s.id]=L.marker([s.lat,s.lon],{zIndexOffset:i?0:9999,title:label(s),icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="pin${s.hw?' hw':''}">${i+1}</span>`})}).addTo(pins);
-    m.bindPopup(()=>`<b>${i+1}. ${esc(label(s))}</b><br>${where(s)} · ${fr(s.price,3)} €/L<br>${go(s)}`,{offset:[0,-10],maxWidth:240,autoPanPaddingTopLeft:[10,66],autoPanPaddingBottomRight:[66,40]});
+    const m=markers[s.id]=L.marker([s.lat,s.lon],{zIndexOffset:i?0:9999,title:label(s),icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="pin${s.hw?' hw':''}" ${tint(s)}>${i+1}</span>`})}).addTo(pins);
+    m.bindPopup(()=>`<div class="pop"><div><b>${i+1}. ${esc(label(s))}</b><br>${where(s)} · ${fr(s.price,3)} €/L</div>${go(s)}</div>`,{offset:[0,-10],maxWidth:240,autoPanPaddingTopLeft:[10,66],autoPanPaddingBottomRight:[66,40]});
     m.on('click',()=>pick(s.id,'map'));
   });
-  $('list').innerHTML=stations.map((s,i)=>`<li data-id="${esc(s.id)}"><span class="num${s.hw?' hw':''}">${i+1}</span><button class="name" type="button">${esc(label(s))}</button><span class="sub">${where(s)} · <b>${fr(s.price,3)} €/L</b></span>${go(s)}</li>`).join('');
+  $('list').innerHTML=stations.map((s,i)=>`<li data-id="${esc(s.id)}"><span class="num${s.hw?' hw':''}" ${tint(s)}>${i+1}</span><button class="name" type="button">${esc(label(s))}</button><span class="sub">${where(s)} · <b>${fr(s.price,3)} €/L</b></span>${go(s)}</li>`).join('');
   if(trip)say(!stations.length?`${trip.title} : aucune station E85 trouvée le long du trajet.`:trip.near?`${trip.title} : rien à moins de ${$('tmax').value} min de détour. Voici les plus proches.`:`${trip.title} : ${stations.length} station${stations.length>1?'s':''}`,trip.near);
   else if(stations.length)say(`${stations.length} station${stations.length>1?'s':''} E85${origin===me?'':' (distances depuis le lieu cherché)'}`);
   else say('Aucune station E85 ici. Élargis le rayon ou la zone.',true);
@@ -229,7 +243,7 @@ const position=()=>new Promise((ok,ko)=>{
   if(!navigator.geolocation)return ko(Error('La localisation n’est pas disponible. Indique une ville.'));
   navigator.geolocation.getCurrentPosition(p=>{
     me=[p.coords.latitude,p.coords.longitude];meDot?.remove();
-    meDot=L.circleMarker(me,{radius:8,color:'#fff',weight:3,fillColor:'#14161c',fillOpacity:1}).bindTooltip('Ma position').addTo(map);ok(me);
+    meDot=L.circleMarker(me,{radius:9,color:'#fff',weight:3,fillColor:'#1f7bff',fillOpacity:1}).bindTooltip('Ma position').addTo(map);ok(me);
   },e=>ko(Error(e.code===1?'Localisation refusée. Autorise-la dans le navigateur, ou indique une ville.':'Position introuvable. Réessaie ou indique une ville.')),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 });
 async function locate(){
@@ -371,7 +385,7 @@ $('close').onclick=$('done').onclick=()=>panel.close();
 $('closet').onclick=()=>ptrip.close();
 for(const d of[panel,ptrip])d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)d.close()}};
 $('ft').onsubmit=e=>{e.preventDefault();ptrip.close();findTrip($('to').value.trim(),$('from').value.trim())};
-for(const k of PREFS)$(k).onchange=()=>{save();count();if(k==='radius'){if(last&&!last.bounds)search(last.center,+$('radius').value)}else if(all.length){map.closePopup();render()}};
+for(const k of PREFS)$(k).onchange=()=>{save();count();if(k==='theme')paint();else if(k==='radius'){if(last&&!last.bounds)search(last.center,+$('radius').value)}else if(all.length){map.closePopup();render()}};
 
 // Localisation automatique si elle a déjà été autorisée
 navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate()}).catch(()=>{});
