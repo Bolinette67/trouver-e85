@@ -11,8 +11,9 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111613);--ink:light-dark(#14201a,#edf3ef);--soft:light-dark(#54635b,#a3b3aa);--line:light-dark(#d9e0dc,#2c3831);--g:light-dark(#0b6b3a,#4cc584);--on:light-dark(#fff,#07210f);--sel:light-dark(#e6f4ec,#1a2f23);--warn:light-dark(#9a4a00,#ffb067)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;height:100dvh;display:grid;grid-template:minmax(0,1fr)/minmax(320px,1fr) 2fr;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-aside{display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--line)}
+body{margin:0;height:100dvh;display:grid;grid-template:minmax(0,1fr)/var(--w,33.3%) 12px minmax(0,1fr);background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+aside{display:flex;flex-direction:column;overflow:hidden}
+#grip{display:grid;place-items:center;background:var(--bg);cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none}#grip::before{content:"";width:5px;height:48px;border-radius:3px;background:var(--soft)}#grip:focus-visible{outline-offset:-3px}
 header{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
 h1{font-size:22px;line-height:1.1;margin:0}
 button,input,select{font:inherit;color:inherit;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px}
@@ -33,7 +34,7 @@ dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background
 .num{grid-row:1/3;display:grid;place-items:center;height:32px;border-radius:50%;background:#0b6b3a;color:#fff;font-weight:700;font-size:14px}.num.hw{background:#c2410c;border-radius:8px}
 .sub{font-size:14px;color:var(--soft)}.old,.hwt{color:var(--warn)}
 .go{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 16px;border-radius:10px;text-decoration:none;align-self:center;grid-column:3;grid-row:1/3}.sub{grid-column:2}
-#wrap{position:relative}#map{position:absolute;inset:0;z-index:0}
+#wrap{position:relative;container-type:size}#map{position:absolute;inset:0;z-index:0}
 #zone{position:absolute;z-index:1;top:12px;left:50%;transform:translateX(-50%);box-shadow:0 2px 10px #0005;border-radius:22px;white-space:nowrap}
 .pin{display:grid;place-items:center;width:30px;height:30px;transform:translate(-50%,-50%);background:#0b6b3a;color:#fff;border:2px solid #fff;border-radius:50%;font:700 14px/1 system-ui;box-shadow:0 1px 5px #0006}.pin.hw{background:#c2410c;border-radius:8px}
 .pin.dot:not(.on){width:14px;height:14px;font-size:0}.pin.on{box-shadow:0 0 0 4px #111,0 0 0 6px #fff}
@@ -42,9 +43,12 @@ dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background
 #toast{position:absolute;z-index:1;left:64px;right:64px;bottom:76px;margin:0 auto;width:fit-content;padding:8px 14px;border-radius:10px;background:var(--bg);font-size:14px;box-shadow:0 2px 8px #0004}
 #tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#zone{font-size:15px}
 .leaflet-popup-content a.go{color:#fff;background:#0b6b3a;margin-top:8px}
-body.full{display:block}body.full aside{display:none}body.full #wrap{height:100dvh}
+body.full{display:block}body.full aside,body.full #grip{display:none}body.full #wrap{height:100dvh}
+/* Petite carte : boutons côte à côte, zoom avec les doigts */
+@container (max-height:270px){#tools{grid-auto-flow:column}#zone{left:12px;transform:none}.leaflet-control-zoom{display:none}}
+@container (max-height:180px){#key,.leaflet-control-layers{display:none}}
 [hidden]{display:none!important}
-@media(max-width:800px){body{grid-template:minmax(0,2fr) minmax(0,1fr)/minmax(0,1fr)}#wrap{order:-1}aside{border:0;border-top:1px solid var(--line)}h1{display:none}header{padding:8px 12px}#msg{padding:5px 12px;font-size:13px}#list li{padding:9px 12px}
+@media(max-width:800px){body{grid-template:var(--h,65%) 22px minmax(0,1fr)/minmax(0,1fr)}#wrap{order:-2}#grip{order:-1;cursor:row-resize}#grip::before{width:48px;height:5px}aside{border:0}h1{display:none}header{padding:2px 12px 8px}#msg{padding:5px 12px;font-size:13px}#list li{padding:9px 12px}
 dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
 </style>
 </head>
@@ -57,6 +61,7 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 <p id="msg" role="status">Active ta position, cherche une ville dans Filtres, ou déplace la carte.</p>
 <ul id="list"></ul>
 </aside>
+<div id="grip" role="separator" tabindex="0" aria-label="Taille de la liste" title="Glisser pour changer la taille de la liste, double-clic pour revenir à la taille de départ"></div>
 <div id="wrap"><div id="map"></div><button id="zone" class="main" type="button">Rechercher dans cette zone</button>
 <div id="tools"><button id="full" type="button" aria-pressed="false" aria-label="Carte en plein écran" title="Carte en plein écran"><svg viewBox="0 0 24 24"><path id="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 <button id="loc2" type="button" aria-label="Autour de ma position" title="Autour de ma position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
@@ -105,7 +110,7 @@ const ign=L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&V
 // OSM refuse les pages ouvertes depuis un fichier local (pas de Referer)
 (location.protocol==='file:'?ign:osm).addTo(map);
 L.control.layers({OpenStreetMap:osm,'Plan IGN':ign},null,{position:'bottomleft'}).addTo(map);
-map.attributionControl.addAttribution('Prix : <a href="https://www.prix-carburants.gouv.fr">prix-carburants.gouv.fr</a>, trajets : <a href="https://project-osrm.org">OSRM</a>');
+map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.prix-carburants.gouv.fr">prix-carburants.gouv.fr</a>, <a href="https://project-osrm.org">OSRM</a>');
 
 const pins=L.layerGroup().addTo(map);
 let me=null,origin=null,meDot=null,all=[],stations=[],markers={},selected=null,ctrl=null,last=null;
@@ -286,6 +291,25 @@ function full(on){
   $('fi').setAttribute('d',on?'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
   if(!on)document.querySelector('#list li.on')?.scrollIntoView({block:'nearest'});
 }
+// Frontière carte / liste : --h = hauteur de la carte (téléphone), --w = largeur de la liste (ordinateur), en %
+const grip=$('grip'),narrow=matchMedia('(max-width:800px)');
+let split={};try{split=JSON.parse(localStorage.e85split||'{}')||{}}catch{}
+const START={h:65,w:33.3};
+function resize(v){
+  const k=narrow.matches?'h':'w';
+  if(v!==undefined)split[k]=Math.min(k==='h'?84:65,Math.max(k==='h'?20:Math.max(20,32000/innerWidth),v));
+  for(const x in START)document.body.style.setProperty('--'+x,(+split[x]||START[x])+'%');
+  grip.setAttribute('aria-orientation',k==='h'?'horizontal':'vertical');grip.setAttribute('aria-valuenow',Math.round(+split[k]||START[k]));
+  map.invalidateSize({animate:false});
+}
+const keep=()=>{try{localStorage.e85split=JSON.stringify(split)}catch{}};
+resize();narrow.addEventListener('change',()=>resize());
+let grab=null; // écart entre le doigt et le bord de la poignée
+grip.onpointerdown=e=>{if(e.button)return;e.preventDefault();grip.focus({focusVisible:false});grip.setPointerCapture(e.pointerId);const b=grip.getBoundingClientRect();grab=narrow.matches?e.clientY-b.top:e.clientX-b.left};
+grip.onpointermove=e=>{if(grab!==null)resize(narrow.matches?(e.clientY-grab)/document.body.clientHeight*100:(e.clientX-grab)/innerWidth*100)};
+grip.onpointerup=grip.onpointercancel=()=>{if(grab!==null){grab=null;keep()}};
+grip.ondblclick=()=>{resize(START[narrow.matches?'h':'w']);keep()};
+grip.onkeydown=e=>{const d={ArrowUp:-5,ArrowLeft:-5,ArrowDown:5,ArrowRight:5}[e.key];if(d){e.preventDefault();resize(+grip.getAttribute('aria-valuenow')+d);keep()}};
 $('full').onclick=()=>full(!document.body.classList.contains('full'));
 addEventListener('keydown',e=>{if(e.key==='Escape')full(false)});
 $('f').onsubmit=async e=>{
