@@ -38,12 +38,12 @@ dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background
 #list li{padding:14px 16px;border-top:1px solid var(--line);display:grid;grid-template-columns:32px 1fr auto;gap:2px 12px;align-items:start;cursor:pointer}
 #list li.on{background:var(--sel)}
 #list button.name{all:unset;cursor:pointer;font-weight:600}#list button.name:focus-visible{outline:3px solid var(--g)}
-.num{grid-row:1/3;display:grid;place-items:center;height:32px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:14px}.num.hw{border-radius:9px;box-shadow:0 0 0 2px var(--mark)}
+.num{grid-row:1/3;display:grid;place-items:center;height:32px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:14px}.num.hw{border-radius:9px}
 .sub{font-size:15px;color:var(--soft)}.sub b{color:var(--ink)}#list .num{align-self:center}
 .go{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;text-decoration:none;align-self:center;grid-column:3;grid-row:1/3}.sub{grid-column:2}
 /* La carte passe sous la caméra, les boutons restent dans la zone visible */
 #wrap{position:relative;padding-top:env(safe-area-inset-top)}#map{position:absolute;inset:0;z-index:0}
-.pin{display:grid;place-items:center;width:30px;height:30px;transform:translate(-50%,-50%);background:var(--g);color:#fff;border:2px solid var(--edge);border-radius:50%;font:700 14px/1 system-ui;box-shadow:0 1px 5px #0006}.pin.hw{border-color:var(--mark);border-radius:9px}.pin.hw.dot:not(.on){border-radius:4px}
+.pin{display:grid;place-items:center;width:30px;height:30px;transform:translate(-50%,-50%);background:var(--g);color:#fff;border:2px solid var(--edge);border-radius:50%;font:700 14px/1 system-ui;box-shadow:0 1px 5px #0006}.pin.hw{border-radius:9px}.pin.hw.dot:not(.on){border-radius:4px}
 .pin.dot:not(.on){width:14px;height:14px;font-size:0}.pin.on{box-shadow:0 0 0 4px var(--mark),0 0 0 6px var(--edge)}
 /* Une seule rangée calée à droite : rien ne bouge quand la liste grandit ou que « Rechercher » apparaît */
 #tools{position:absolute;z-index:1;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));max-width:calc(100% - 24px);display:flex;gap:8px}#tools button{flex:none;width:44px;padding:0;background:var(--bg);display:grid;place-items:center;box-shadow:0 2px 8px #0004}
