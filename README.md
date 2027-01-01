@@ -16,4 +16,6 @@ La page est dans `index.html` et les enseignes dans `enseignes.json`. Aucune ins
 
 L'adresse du domicile est gardée uniquement dans le navigateur de l'appareil.
 
+Appli installée sur Android : elle apparaît dans le menu « Partager », pour lancer un trajet vers un lieu partagé depuis Google Maps.
+
 La position et les lieux saisis sont envoyés à ces services pour faire la recherche. Les réglages restent sur l'appareil.

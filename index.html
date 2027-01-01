@@ -45,6 +45,7 @@ dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background
 #list li{padding:14px 16px;border-top:1px solid var(--line);display:grid;grid-template-columns:32px 1fr auto;gap:2px 12px;align-items:start;cursor:pointer}
 #list.mini{scroll-snap-type:y mandatory}#list.mini li{scroll-snap-align:start}#list li.on{background:var(--sel)}
 #list button.name{all:unset;cursor:pointer;overflow:hidden;text-overflow:ellipsis}#list button.name:focus-visible{outline:3px solid var(--g)}
+#tnote{margin:0;padding:10px 14px;border-radius:14px;background:light-dark(#fff0dc,#3a2c1a);color:light-dark(#7a3a00,#ffcf99);font-size:15px;overflow-wrap:anywhere}#tnote[hidden]{display:none}
 .line{grid-column:2;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.km{font-size:21px;line-height:1.25;letter-spacing:-.3px}.det,.eta{font-size:16px;font-weight:600}.det{color:light-dark(#a84b00,#ffb35c)}.det.none{color:light-dark(#08734f,#4fd0a0)}.eta{color:var(--soft)}.line .best{align-self:center;padding:0 8px;border-radius:9px;background:var(--g);color:#fff;font-size:12px;font-weight:600}
 .num{grid-row:1/3;display:grid;place-items:center;height:32px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:14px}.num.hw{border-radius:9px}
 .sub{display:flex;gap:4px;font-size:14px;color:var(--soft);white-space:nowrap}.sub span{flex:none}#list .num{align-self:center}
@@ -101,6 +102,7 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 <dialog id="ptrip" aria-labelledby="tt">
 <form id="ft">
 <div class="top"><h2 id="tt">Stations sur mon trajet</h2><button id="closet" class="x" type="button" aria-label="Fermer">✕</button></div>
+<p id="tnote" role="status" hidden></p>
 <label>Destination<input id="to" type="search" placeholder="Ville ou adresse" autocomplete="off" required minlength="2"></label>
 <label>Départ<input id="from" type="search" placeholder="Ma position" autocomplete="off"></label>
 <label>Autonomie restante en km (facultatif)<input id="range" type="number" inputmode="numeric" min="10" max="1500" step="1" placeholder="Ex. 120"></label>
@@ -502,7 +504,7 @@ const ptrip=$('ptrip');
 $('open').onclick=()=>panel.showModal();
 $('otrip').onclick=()=>ptrip.showModal();
 $('close').onclick=$('done').onclick=()=>panel.close();
-$('closet').onclick=()=>ptrip.close();
+$('closet').onclick=()=>ptrip.close();ptrip.onclose=()=>{$('tnote').hidden=true};
 // Domicile : gardé uniquement dans ce navigateur, jamais dans le code
 let home=null;const phome=$('phome'),HINT='Ton adresse reste enregistrée sur cet appareil.';
 let thenGo=false;try{home=JSON.parse(localStorage.e85home||'null')}catch{}
@@ -542,8 +544,35 @@ for(const k of PREFS)$(k).onchange=()=>{save();count();if(k==='theme')paint();el
 
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 
+// ---- Lieu partagé depuis Google Maps (menu « Partager » d'Android) ----
+// Maps envoie en général le nom, l'adresse et un lien court, que la page n'a pas le droit d'ouvrir
+function readShare(raw){
+  let t=raw;try{t=decodeURIComponent(raw)}catch{}
+  const c=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/[?&](?:q|query|ll|destination|daddr)=(?:loc:)?(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/(?:^|\s)(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/);
+  const lines=[...new Set(t.replace(/https?:\/\/\S+/g,'\n').split(/\n+/).map(l=>l.trim()).filter(l=>l.length>1))];
+  return{at:c?[+c[1],+c[2]]:null,lines};
+}
+async function openShare(raw){
+  const{at,lines}=readShare(raw),name=lines[0]||'';
+  if(at)return findTrip({at,name:name&&!/^-?\d/.test(name)?name:'Lieu partagé'},'');
+  const c=begin(),post=lines.find(l=>/\b\d{5}\b/.test(l));say('Recherche du lieu partagé…');
+  // Adresse française : IGN ; sinon nom et adresse ensemble, puis nom seul
+  if(post)try{
+    const f=(await json(GEO+'?'+new URLSearchParams({q:post,limit:1}),c,'')).features?.[0];
+    if(f?.properties.score>=.5){$('to').value=post;return findTrip({at:[f.geometry.coordinates[1],f.geometry.coordinates[0]],name},'')}
+  }catch(e){if(e.name==='AbortError')return}
+  for(const q of new Set([lines.slice(0,2).join(', '),name]))if(q)try{
+    const x=await place(q,c);$('to').value=q;await wait(1000);if(c!==ctrl)return;return findTrip({at:x.at,name},'');
+  }catch(e){if(e.name==='AbortError')return;await wait(1000);if(c!==ctrl)return}
+  // Pas compris : on montre ce qui est arrivé et on laisse compléter
+  say('');$('tnote').hidden=false;$('tnote').textContent=lines.length?`Lieu partagé non reconnu. Reçu : « ${lines.join(' / ').slice(0,160)} »`:'Maps n’a envoyé qu’un lien, sans nom ni adresse. Écris la destination.';
+  $('to').value=name.slice(0,80);ptrip.showModal();
+}
+const got=new URLSearchParams(location.search),shared=['title','text','url'].map(k=>got.get(k)).filter(Boolean).join('\n');
+if(shared){history.replaceState(null,'',location.pathname);openShare(shared)}
+
 // Localisation automatique si elle a déjà été autorisée
-navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate()}).catch(()=>{});
+if(!shared)navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate()}).catch(()=>{});
 }
 </script>
 </body>
