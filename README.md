@@ -10,7 +10,7 @@ La page est dans `index.html` et les enseignes dans `enseignes.json`. Aucune ins
 
 - Stations et prix : [data.economie.gouv.fr](https://data.economie.gouv.fr)
 - Enseignes : fichier `stations_name.json` de [hass-prixcarburant](https://github.com/Aohzan/hass-prixcarburant) (licence Apache 2.0), remis en forme dans `enseignes.json`, complété par OpenStreetMap via Overpass
-- Cartes : OpenStreetMap et IGN
+- Cartes : [OpenFreeMap](https://openfreemap.org) (données OpenStreetMap) et Plan IGN
 - Recherche de lieux : Nominatim et IGN
 - Itinéraires et détours : [OSRM](https://project-osrm.org)
 

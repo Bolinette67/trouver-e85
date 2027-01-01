@@ -43,19 +43,17 @@ dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background
 #toast{position:absolute;z-index:1;left:64px;right:64px;bottom:76px;margin:0 auto;width:fit-content;padding:8px 14px;border-radius:10px;background:var(--bg);font-size:14px;box-shadow:0 2px 8px #0004}
 #tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#zone{font-size:15px}
 .go svg{width:20px;height:20px;fill:currentColor;margin:1px 2px 0 0}.leaflet-popup-content a.go{color:#fff}.pop{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.leaflet-container{font:inherit;background:var(--fill)}
+.leaflet-container{font:inherit;background:#eef0f3}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg);color:var(--ink)}.leaflet-popup-content-wrapper{border-radius:18px}.leaflet-popup-content{margin:14px 18px;font-size:15px;min-width:130px}.leaflet-popup-content b{font-size:17px}
 .leaflet-container a.leaflet-popup-close-button{color:var(--soft)}
-#map .leaflet-bar,#map .leaflet-control-layers{border:0;border-radius:14px;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:0 2px 8px #0004}#map .leaflet-bar a{background:var(--bg);color:var(--ink);border-color:var(--line)}
+#map .leaflet-bar{border:0;border-radius:14px;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:0 2px 8px #0004}#map .leaflet-bar a{background:var(--bg);color:var(--ink);border-color:var(--line)}
 #map .leaflet-control-attribution{font-size:11px;background:var(--bg);color:var(--soft);transition:opacity .5s}#map .leaflet-control-attribution.off{opacity:0;pointer-events:none}.src{margin:0;font-size:13px;color:var(--soft)}a{color:light-dark(#3048d8,#9db0ff)}
-/* Fond de carte discret pour faire ressortir les stations */
-.leaflet-tile-pane{filter:saturate(.45) brightness(1.05)}
-[data-dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) grayscale(.75) brightness(.95) contrast(.88)}[data-dark] .leaflet-control-layers-toggle{filter:invert(1)}
+/* La carte reste claire, même quand les boutons et la liste sont sombres */
+#map{--edge:#fff;--mark:#1b2540}
 .scale{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;color:var(--soft)}.scale i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#12b5a6,#8bc926,#ffc02e,#ff8126,#e5344a)}
 body.full{display:block}body.full aside,body.full #grip{display:none}body.full #wrap{height:100dvh}
 /* Petite carte : boutons côte à côte, zoom avec les doigts */
 @container (max-height:270px){#tools{grid-auto-flow:column}#zone{left:12px;transform:none}.leaflet-control-zoom{display:none}}
-@container (max-height:180px){.leaflet-control-layers{display:none}}
 [hidden]{display:none!important}
 @media(max-width:800px){body{grid-template:var(--h,65%) 22px minmax(0,1fr)/minmax(0,1fr)}#wrap{order:-2}#grip{order:-1;cursor:row-resize}#grip::before{width:48px;height:5px}aside{border:0}h1{display:none}header{padding:2px 12px 8px}#msg{padding:5px 12px;font-size:13px}#list li{padding:9px 12px}
 dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
@@ -83,10 +81,11 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 <label>Rayon<select id="radius"><option value="5">5 km</option><option value="10">10 km</option><option value="20" selected>20 km</option><option value="30">30 km</option><option value="50">50 km</option></select></label>
 <label>GPS<select id="nav"><option value="google">Google</option><option value="waze">Waze</option><option value="apple">Plans</option></select></label>
 </div>
-<div class="row"><label>Apparence<select id="theme"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label></div>
+<div class="row"><label>Apparence<select id="theme"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
+<label>Fond de carte<select id="base"><option value="google">Style Google Maps</option><option value="ign">Plan IGN</option></select></label></div>
 <p class="scale">Moins cher<i></i>Plus cher</p>
 <button id="done" class="main" type="button">Voir les stations</button>
-<p class="src">Sources : © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, IGN, <a href="https://www.prix-carburants.gouv.fr" target="_blank" rel="noopener">prix-carburants.gouv.fr</a>, <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, <a href="https://github.com/Aohzan/hass-prixcarburant" target="_blank" rel="noopener">hass-prixcarburant</a></p>
+<p class="src">Sources : © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, IGN, <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, <a href="https://www.prix-carburants.gouv.fr" target="_blank" rel="noopener">prix-carburants.gouv.fr</a>, <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, <a href="https://github.com/Aohzan/hass-prixcarburant" target="_blank" rel="noopener">hass-prixcarburant</a></p>
 </dialog>
 <dialog id="ptrip" aria-labelledby="tt">
 <form id="ft">
@@ -110,7 +109,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const fr=(n,d)=>n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 
 // Réglages mémorisés sur l'appareil
-const PREFS=['sort','radius','nav','tmax','tsort','theme'];
+const PREFS=['sort','radius','nav','tmax','tsort','theme','base'];
 try{const p=JSON.parse(localStorage.e85||'{}');for(const k of PREFS)if(p[k]&&[...$(k).options].some(o=>o.value===p[k]))$(k).value=p[k]}catch{}
 const save=()=>{try{localStorage.e85=JSON.stringify(Object.fromEntries(PREFS.map(k=>[k,$(k).value])))}catch{}};
 
@@ -124,12 +123,43 @@ paint();night.addEventListener('change',paint);
 
 const map=L.map('map',{zoomControl:false}).setView([46.6,2.4],6);
 L.control.zoom({position:'bottomright'}).addTo(map);
-const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
 const ign=L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{maxZoom:19,attribution:'© IGN'});
-// OSM refuse les pages ouvertes depuis un fichier local (pas de Referer)
-(location.protocol==='file:'?ign:osm).addTo(map);
+const CREDIT='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://openfreemap.org">OpenFreeMap</a>';
+map.setMaxZoom(19);
+const load=(tag,a)=>new Promise((ok,ko)=>{const e=Object.assign(document.createElement(tag),{crossOrigin:'anonymous',onload:ok,onerror:ko},a);document.head.append(e)});
+// Carte vectorielle OpenFreeMap, recoloriée dans l'esprit de Google Maps
+let plan=null;
+async function makePlan(){
+  const CDN='https://cdn.jsdelivr.net/npm/';
+  const style=fetch('https://tiles.openfreemap.org/styles/liberty').then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+  style.catch(()=>{});
+  await Promise.all([load('link',{rel:'stylesheet',href:CDN+'maplibre-gl@5.6.0/dist/maplibre-gl.css',integrity:'sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd'}),load('script',{src:CDN+'maplibre-gl@5.6.0/dist/maplibre-gl.js',integrity:'sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/'})]);
+  await load('script',{src:CDN+'@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js',integrity:'sha384-LIxE/QjpJKC2A91yD40ZisdYtFbgAjl58jqpo9/MUZNgwhqsTfzwrTlqv6nDdzzB'});
+  const st=await style,COL=[
+    [/^background$/,'#f3f2ef'],[/residential/,'#eceae6'],[/^water$|^waterway_(tunnel|river|other)$/,'#a5d2f7'],
+    [/^park$|wood|grass|pitch|track$|cemetery/,'#cdebcf',/road|tunnel|bridge/],[/school|hospital/,'#efece8'],[/sand/,'#f6efd6'],[/^building$/,'#e6e3de'],
+    [/motorway(_link)?_casing/,'#f0b429'],[/motorway(_link)?$/,'#fbd76b'],[/(trunk_primary)_casing/,'#e8c774'],[/trunk_primary$/,'#fdeaa8'],
+    [/(link|secondary_tertiary|minor|street|service_track)_casing/,'#d9d8d5'],[/(_link|secondary_tertiary|minor|street|service_track)$/,'#ffffff']];
+  st.layers=st.layers.filter(l=>!/^poi_|building-3d|natural_earth|park_outline|one_way/.test(l.id));
+  for(const l of st.layers){
+    const c=COL.find(([re,,no])=>re.test(l.id)&&!(no&&no.test(l.id)));
+    if(c&&/^(background|fill|line)$/.test(l.type)){l.paint[l.type+'-color']=c[1];delete l.paint['fill-outline-color']}
+    if(l.layout?.['text-field']&&!/shield/.test(l.id))l.layout['text-field']=['coalesce',['get','name:fr'],['get','name:latin'],['get','name']];
+  }
+  return L.maplibreGL({style:st,attributionControl:false});
+}
+let turn=0;
+async function showBase(){
+  const t=++turn,google=$('base').value==='google';
+  if(google)try{
+    plan??=makePlan();const layer=await plan;if(t!==turn)return;
+    ign.remove();layer.addTo(map);map.attributionControl.addAttribution(CREDIT);return;
+  }catch{plan=null;if(t!==turn)return} // pas de WebGL ou service indisponible : Plan IGN
+  else if(plan)plan.then(l=>{if(t===turn)l.remove()}).catch(()=>{});
+  map.attributionControl.removeAttribution(CREDIT);ign.addTo(map);
+}
 setTimeout(()=>map.attributionControl.getContainer().classList.add('off'),6000);
-L.control.layers({OpenStreetMap:osm,'Plan IGN':ign},null,{position:'bottomleft'}).addTo(map);
+showBase();
 map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.prix-carburants.gouv.fr">prix-carburants.gouv.fr</a>, <a href="https://project-osrm.org">OSRM</a>');
 
 const pins=L.layerGroup().addTo(map);
@@ -385,7 +415,7 @@ $('close').onclick=$('done').onclick=()=>panel.close();
 $('closet').onclick=()=>ptrip.close();
 for(const d of[panel,ptrip])d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)d.close()}};
 $('ft').onsubmit=e=>{e.preventDefault();ptrip.close();findTrip($('to').value.trim(),$('from').value.trim())};
-for(const k of PREFS)$(k).onchange=()=>{save();count();if(k==='theme')paint();else if(k==='radius'){if(last&&!last.bounds)search(last.center,+$('radius').value)}else if(all.length){map.closePopup();render()}};
+for(const k of PREFS)$(k).onchange=()=>{save();count();if(k==='theme')paint();else if(k==='base')showBase();else if(k==='radius'){if(last&&!last.bounds)search(last.center,+$('radius').value)}else if(all.length){map.closePopup();render()}};
 
 // Localisation automatique si elle a déjà été autorisée
 navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate()}).catch(()=>{});
