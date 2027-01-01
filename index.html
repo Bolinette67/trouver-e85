@@ -433,10 +433,13 @@ grip.onpointermove=e=>{if(grab!==null)resize(narrow.matches?(e.clientY-grab)/doc
 grip.onpointerup=grip.onpointercancel=()=>{if(grab!==null){grab=null;keep()}};
 grip.ondblclick=()=>{resize(START[narrow.matches?'h':'w']);keep()};
 grip.onkeydown=e=>{const d={ArrowUp:-5,ArrowLeft:-5,ArrowDown:5,ArrowRight:5}[e.key];if(d){e.preventDefault();resize(+grip.getAttribute('aria-valuenow')+d);keep()}};
+// Téléphone : toujours à la verticale (possible dans l'appli installée ou en plein écran)
+const upright=()=>{try{if(matchMedia('(pointer:coarse)').matches)screen.orientation?.lock?.('portrait')?.catch(()=>{})}catch{}};
+upright();
 // Vrai plein écran quand le navigateur le permet, sinon la carte remplit seulement la page
 $('full').onclick=()=>{
   const on=!document.body.classList.contains('full');full(on);
-  if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  if(on)document.documentElement.requestFullscreen?.().then(upright).catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false)});
 // Seul un vrai changement d'écran redimensionne la carte ; elle ne se recentre que si la largeur change
