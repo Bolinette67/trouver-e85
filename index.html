@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14161c">
+<!-- Couleur du fond de carte : la barre de l'heure se fond avec la carte, toujours claire -->
+<meta name="theme-color" content="#f3f2ef">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Trouver de l'E85</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +17,9 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;height:100dvh;display:grid;grid-template:minmax(0,1fr)/var(--w,33.3%) 12px minmax(0,1fr);background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 aside{padding-left:env(safe-area-inset-left);display:flex;flex-direction:column;overflow:hidden}
-#grip{display:grid;place-items:center;background:var(--bg);cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none}#grip::before{content:"";width:5px;height:48px;border-radius:3px;background:var(--soft)}#grip:focus-visible{outline-offset:-3px}
+#grip{position:relative;z-index:2;display:grid;place-items:center;background:var(--bg);cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none}#grip::before{content:"";width:5px;height:48px;border-radius:3px;background:var(--soft)}#grip:focus-visible{outline-offset:-3px}
+/* Zone tactile plus large que la barre visible */
+#grip::after{content:"";position:absolute;inset:0 -10px;touch-action:none}#grip:active::before{background:var(--g)}
 header{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
 h1{font-size:22px;line-height:1.1;margin:0}
 button,input,select{font:inherit;color:inherit;height:44px;border:0;border-radius:14px;background:var(--fill);padding:0 12px}
@@ -58,7 +61,7 @@ body.full{display:block}body.full aside,body.full #grip{display:none}body.full #
 /* Petite carte : boutons côte à côte, zoom avec les doigts */
 @container (max-height:270px){#tools{grid-auto-flow:column}#zone{left:12px;transform:none}.leaflet-control-zoom{display:none}}
 [hidden]{display:none!important}
-@media(max-width:800px){body{grid-template:var(--h,65%) 22px minmax(0,1fr)/minmax(0,1fr)}#wrap{order:-2}#grip{order:-1;cursor:row-resize}#grip::before{width:48px;height:5px}aside{border:0}h1{display:none}header{padding:2px 12px 8px}#msg{padding:5px 12px;font-size:13px}#list li{padding:9px 12px}
+@media(max-width:800px){body{grid-template:var(--h,65%) 34px minmax(0,1fr)/minmax(0,1fr)}#wrap{order:-2}#grip{order:-1;cursor:row-resize}#grip::before{width:72px;height:7px;border-radius:4px}#grip::after{inset:-10px 0 0}aside{border:0}h1{display:none}header{padding:0 12px 8px}#msg{padding:5px 12px;font-size:13px}#list li{padding:9px 12px}
 dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
 </style>
 </head>
@@ -120,7 +123,7 @@ const save=()=>{try{localStorage.e85=JSON.stringify(Object.fromEntries(PREFS.map
 const night=matchMedia('(prefers-color-scheme:dark)');
 function paint(){
   const d=$('theme').value==='dark'||$('theme').value==='auto'&&night.matches;
-  document.documentElement.toggleAttribute('data-dark',d);document.querySelector('meta[name=theme-color]').content=d?'#12141c':'#ffffff';
+  document.documentElement.toggleAttribute('data-dark',d);
 }
 paint();night.addEventListener('change',paint);
 
