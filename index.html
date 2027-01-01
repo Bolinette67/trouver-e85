@@ -101,7 +101,7 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 <label>Autonomie restante en km (facultatif)<input id="range" type="number" inputmode="numeric" min="10" max="1500" step="1" placeholder="Ex. 120"></label>
 <div class="row">
 <label>Détour maximum<select id="tmax"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="20">20 min</option></select></label>
-<label>Trier par<select id="tsort"><option value="detour">Détour</option><option value="km">Ordre du trajet</option><option value="price">Prix</option></select></label>
+<label>Trier par<select id="torder"><option value="km">Ordre du trajet</option><option value="detour">Détour</option><option value="price">Prix</option></select></label>
 </div>
 <button class="main">Trouver les stations</button>
 </form>
@@ -125,7 +125,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const fr=(n,d)=>n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 
 // Réglages mémorisés sur l'appareil
-const PREFS=['sort','radius','nav','tmax','tsort','theme','base'];
+const PREFS=['sort','radius','nav','tmax','torder','theme','base'];
 try{const p=JSON.parse(localStorage.e85||'{}');for(const k of PREFS)if(p[k]&&[...$(k).options].some(o=>o.value===p[k]))$(k).value=p[k]}catch{}
 const save=()=>{try{localStorage.e85=JSON.stringify(Object.fromEntries(PREFS.map(k=>[k,$(k).value])))}catch{}};
 
@@ -260,7 +260,7 @@ function render(){
     trip.low=!ok.length&&all.length>0;trip.need=trip.range&&trip.length>trip.safe;
     stations=pool.filter(s=>s.detour<=max);
     trip.near=!stations.length;if(trip.near)stations=[...pool].sort((a,b)=>a.detour-b.detour).slice(0,3);
-    const k=$('tsort').value,late=s=>trip.need&&!trip.low&&s.km>=trip.safe*2/3?0:1;
+    const k=$('torder').value,late=s=>trip.need&&!trip.low&&s.km>=trip.safe*2/3?0:1;
     stations.sort((a,b)=>(k==='km'?0:late(a)-late(b))||a[k]-b[k]||a.detour-b.detour||a.km-b.km);
   }else{
     for(const s of stations)s.km=km(origin,s);
@@ -278,10 +278,12 @@ function render(){
   $('list').innerHTML=stations.map((s,i)=>`<li data-id="${esc(s.id)}"><span class="num${s.hw?' hw':''}" ${tint(s)}>${i+1}</span><button class="name" type="button">${esc(label(s))}</button><span class="sub">${where(s)} · <b>${fr(s.price,3)} €/L</b></span>${go(s)}</li>`).join('');
   if(trip){
     const n=stations.length,T=trip.title,R=trip.range;
+    // Station conseillée : dans le dernier tiers de l'autonomie, le moins de détour puis le moins cher
+    const top=trip.need&&!trip.low?stations.filter(s=>s.km>=trip.safe*2/3).sort((a,b)=>a.detour-b.detour||a.price-b.price)[0]:null,best=top?stations.indexOf(top)+1:0;
     if(!n)say(R?`${T} : aucune station E85 accessible avec ${R} km d’autonomie.`:`${T} : aucune station E85 trouvée le long du trajet.`,true);
     else if(trip.low)say(`${T} : attention, aucune station avant la réserve. Celles-ci sont juste à portée.`,true);
     else if(trip.near)say(`${T} : rien à moins de ${$('tmax').value} min de détour. Voici les plus proches.`,true);
-    else say(`${T} : ${n} station${n>1?'s':''}`+(!R?'':trip.need?` à moins de ${trip.safe} km${$('tsort').value==='km'?'':', les mieux placées d’abord'}`:`. Ton autonomie suffit pour arriver.`));
+    else say(`${T} : ${n} station${n>1?'s':''}`+(!R?'':trip.need?` à moins de ${trip.safe} km${best?`. Conseil : la n° ${best}, pour faire le plein le plus tard possible`:''}`:`. Ton autonomie suffit pour arriver.`));
   }
   else if(stations.length)say(`${stations.length} station${stations.length>1?'s':''} E85${origin===me?'':' (distances depuis le lieu cherché)'}`);
   else say('Aucune station E85 ici. Élargis le rayon ou la zone.',true);
