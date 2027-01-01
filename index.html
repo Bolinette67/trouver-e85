@@ -16,8 +16,9 @@
 :root[data-dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;height:100dvh;display:grid;grid-template:minmax(0,1fr)/var(--w,33.3%) 12px minmax(0,1fr);background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-aside{padding-left:env(safe-area-inset-left);display:flex;flex-direction:column;overflow:hidden}
-#grip{position:relative;z-index:2;display:grid;place-items:center;background:var(--bg);cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none}#grip::before{content:"";width:5px;height:48px;border-radius:3px;background:var(--soft)}#grip:focus-visible{outline-offset:-3px}
+/* La carte occupe toute la page ; la liste et la poignée sont posées dessus */
+#wrap{grid-area:1/1/-1/-1}aside,#grip{z-index:2;background:var(--bg)}aside{position:relative;grid-area:1/1;padding-left:env(safe-area-inset-left);display:flex;flex-direction:column;overflow:hidden}
+#grip{position:relative;grid-area:1/2;display:grid;place-items:center;cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none}#grip::before{content:"";width:5px;height:48px;border-radius:3px;background:var(--soft)}#grip:focus-visible{outline-offset:-3px}
 /* Zone tactile plus large que la barre visible */
 #grip::after{content:"";position:absolute;inset:0 -10px;touch-action:none}#grip:active::before{background:var(--g)}
 header{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
@@ -41,27 +42,25 @@ dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background
 .sub{font-size:15px;color:var(--soft)}.sub b{color:var(--ink)}#list .num{align-self:center}
 .go{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;text-decoration:none;align-self:center;grid-column:3;grid-row:1/3}.sub{grid-column:2}
 /* La carte passe sous la caméra, les boutons restent dans la zone visible */
-#wrap{position:relative;padding-top:env(safe-area-inset-top);container-type:size}#map{position:absolute;inset:0;z-index:0}
-#zone{position:absolute;z-index:1;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);box-shadow:0 2px 10px #0005;border-radius:22px;white-space:nowrap}
+#wrap{position:relative;padding-top:env(safe-area-inset-top)}#map{position:absolute;inset:0;z-index:0}
 .pin{display:grid;place-items:center;width:30px;height:30px;transform:translate(-50%,-50%);background:var(--g);color:#fff;border:2px solid var(--edge);border-radius:50%;font:700 14px/1 system-ui;box-shadow:0 1px 5px #0006}.pin.hw{border-color:var(--mark);border-radius:9px}.pin.hw.dot:not(.on){border-radius:4px}
 .pin.dot:not(.on){width:14px;height:14px;font-size:0}.pin.on{box-shadow:0 0 0 4px var(--mark),0 0 0 6px var(--edge)}
-#tools{position:absolute;z-index:1;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:grid;gap:8px}#tools button{width:44px;padding:0;background:var(--bg);display:grid;place-items:center;box-shadow:0 2px 8px #0004}
-#toast{position:absolute;z-index:1;left:64px;right:64px;bottom:76px;margin:0 auto;width:fit-content;padding:8px 14px;border-radius:10px;background:var(--bg);font-size:14px;box-shadow:0 2px 8px #0004}
-#tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#zone{font-size:15px}
+/* Une seule rangée calée à droite : rien ne bouge quand la liste grandit ou que « Rechercher » apparaît */
+#tools{position:absolute;z-index:1;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));max-width:calc(100% - 24px);display:flex;gap:8px}#tools button{flex:none;width:44px;padding:0;background:var(--bg);display:grid;place-items:center;box-shadow:0 2px 8px #0004}
+#tools #zone{flex:0 1 auto;width:auto;padding:0 16px;border-radius:22px;background:var(--g);font-size:15px;white-space:nowrap;overflow:hidden}
+#toast{position:absolute;z-index:1;left:16px;right:16px;bottom:calc(32px + env(safe-area-inset-bottom));margin:0 auto;width:fit-content;padding:8px 14px;border-radius:10px;background:var(--bg);font-size:14px;box-shadow:0 2px 8px #0004}
+#tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .go svg{width:20px;height:20px;fill:currentColor;margin:1px 2px 0 0}.leaflet-popup-content a.go{color:#fff}.pop{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .leaflet-container{font:inherit;background:#eef0f3}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg);color:var(--ink)}.leaflet-popup-content-wrapper{border-radius:18px}.leaflet-popup-content{margin:14px 18px;font-size:15px;min-width:130px}.leaflet-popup-content b{font-size:17px}
 .leaflet-container a.leaflet-popup-close-button{color:var(--soft)}
-#map .leaflet-bar{border:0;border-radius:14px;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:0 2px 8px #0004}#map .leaflet-bar a{background:var(--bg);color:var(--ink);border-color:var(--line)}
 #map .leaflet-control-attribution{font-size:11px;background:var(--bg);color:var(--soft);transition:opacity .5s}#map .leaflet-control-attribution.off{opacity:0;pointer-events:none}.src{margin:0;font-size:13px;color:var(--soft)}a{color:light-dark(#3048d8,#9db0ff)}
 /* La carte reste claire, même quand les boutons et la liste sont sombres */
 #map{--edge:#fff;--mark:#1b2540}
 .scale{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;color:var(--soft)}.scale i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#12b5a6,#8bc926,#ffc02e,#ff8126,#e5344a)}
-body.full{display:block}body.full aside,body.full #grip{display:none}body.full #wrap{height:100dvh}body.full .leaflet-bottom{bottom:env(safe-area-inset-bottom)}.leaflet-right{right:env(safe-area-inset-right)}
-/* Petite carte : boutons côte à côte, zoom avec les doigts */
-@container (max-height:270px){#tools{grid-auto-flow:column}#zone{left:12px;transform:none}.leaflet-control-zoom{display:none}}
+body.full aside,body.full #grip{display:none}body.full .leaflet-bottom{bottom:env(safe-area-inset-bottom)}.leaflet-right{right:env(safe-area-inset-right)}
 [hidden]{display:none!important}
-@media(max-width:800px){body{grid-template:var(--h,65%) 34px minmax(0,1fr)/minmax(0,1fr)}#wrap{order:-2}#grip{order:-1;cursor:row-resize}#grip::before{width:72px;height:7px;border-radius:4px}#grip::after{inset:-10px 0 0}aside{border:0}h1{display:none}header{padding:0 12px 8px}#msg{padding:5px 12px;font-size:13px}#list li{padding:9px 12px}
+@media(max-width:800px){body{grid-template:var(--h,65%) 34px minmax(0,1fr)/minmax(0,1fr)}aside{grid-area:3/1}#grip{grid-area:2/1;cursor:row-resize;border-radius:18px 18px 0 0}body:not(.full) .leaflet-bottom{bottom:calc(100% - var(--h,65%))}#grip::before{width:72px;height:7px;border-radius:4px}#grip::after{inset:-10px 0 0}aside{border:0}h1{display:none}header{padding:0 12px 8px}#msg{padding:5px 12px;font-size:13px}#list li{padding:9px 12px}
 dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
 </style>
 </head>
@@ -75,8 +74,8 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 <ul id="list"></ul>
 </aside>
 <div id="grip" role="separator" tabindex="0" aria-label="Taille de la liste" title="Glisser pour changer la taille de la liste, double-clic pour revenir à la taille de départ"></div>
-<div id="wrap"><div id="map"></div><button id="zone" class="main" type="button">Rechercher dans cette zone</button>
-<div id="tools"><button id="full" type="button" aria-pressed="false" aria-label="Carte en plein écran" title="Carte en plein écran"><svg viewBox="0 0 24 24"><path id="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+<div id="wrap"><div id="map"></div>
+<div id="tools"><button id="zone" class="main" type="button">Rechercher dans cette zone</button><button id="full" type="button" aria-pressed="false" aria-label="Carte en plein écran" title="Carte en plein écran"><svg viewBox="0 0 24 24"><path id="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 <button id="loc2" type="button" aria-label="Autour de ma position" title="Autour de ma position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
 <p id="toast" role="status" hidden></p></div>
 <dialog id="panel" aria-labelledby="pt">
@@ -128,7 +127,6 @@ function paint(){
 paint();night.addEventListener('change',paint);
 
 const map=L.map('map',{zoomControl:false}).setView([46.6,2.4],6);
-L.control.zoom({position:'bottomright'}).addTo(map);
 const ign=L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{maxZoom:19,attribution:'© IGN'});
 const CREDIT='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://openfreemap.org">OpenFreeMap</a>';
 map.setMaxZoom(19);
@@ -226,13 +224,23 @@ async function search(center,r,bounds){
     const rows=await res.json();await ready;if(c!==ctrl)return;
     all=rows.map(parse).filter(s=>s&&(!bounds||bounds.contains([s.lat,s.lon])));
     selected=null;render();
-    if(!bounds){map.fitBounds(L.latLng(center).toBounds(r*2000),{animate:false});$('zone').hidden=true}
+    if(!bounds){fit(L.latLng(center).toBounds(r*2000),0);$('zone').hidden=true}
   }catch(e){if(e.name==='AbortError')return;all=[];render();$('zone').hidden=false;say('Impossible de charger les prix. Vérifie ta connexion et réessaie.',true)}
 }
 
-// Marge au-dessus des bulles, relue à chaque ouverture car elle change en plein écran
-const clear=L.point(10,66);
-Object.defineProperty(clear,'y',{get:()=>66+(parseFloat(getComputedStyle($('wrap')).paddingTop)||0)});
+// Partie de la carte que la liste ne recouvre pas, en pixels
+function seen(){
+  const z=map.getSize(),g=grip.getBoundingClientRect(),all=document.body.classList.contains('full');
+  return{l:all||narrow.matches?0:g.right,b:all||!narrow.matches?z.y:g.top,w:z.x,h:z.y};
+}
+const notch=()=>parseFloat(getComputedStyle($('wrap')).paddingTop)||0;
+// Cadre une zone dans la partie visible
+function fit(bounds,pad){const v=seen();map.fitBounds(bounds,{paddingTopLeft:[v.l+pad,pad&&pad+notch()],paddingBottomRight:[pad,v.h-v.b+pad],animate:false})}
+// Place un point au milieu de la partie visible
+function aim(at,zoom){const v=seen();map.setView(map.unproject(map.project(at,zoom).subtract([v.l/2,(v.b-v.h)/2]),zoom),zoom)}
+// Marges des bulles, relues à chaque ouverture car la partie visible change
+const live=(x,y)=>Object.defineProperties(L.point(0,0),{x:{get:x},y:{get:y}});
+const clearTL=live(()=>seen().l+10,()=>66+notch()),clearBR=live(()=>10,()=>{const v=seen();return v.h-v.b+24});
 function render(){
   stations=[...all];
   if(trip){
@@ -249,7 +257,7 @@ function render(){
   const tint=s=>{const[bg,fg]=s.price<=q(.2)?['#12b5a6','#17181c']:s.price<=q(.45)?['#8bc926','#17181c']:s.price<=q(.7)?['#ffc02e','#17181c']:s.price<=q(.9)?['#ff8126','#17181c']:['#e5344a','#fff'];return`style="background:${bg};color:${fg}"`};
   stations.forEach((s,i)=>{
     const m=markers[s.id]=L.marker([s.lat,s.lon],{zIndexOffset:i?0:9999,title:label(s),icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="pin${s.hw?' hw':''}" ${tint(s)}>${i+1}</span>`})}).addTo(pins);
-    m.bindPopup(()=>`<div class="pop"><div><b>${i+1}. ${esc(label(s))}</b><br>${where(s)} · ${fr(s.price,3)} €/L</div>${go(s)}</div>`,{offset:[0,-10],maxWidth:240,autoPanPaddingTopLeft:clear,autoPanPaddingBottomRight:[66,40]});
+    m.bindPopup(()=>`<div class="pop"><div><b>${i+1}. ${esc(label(s))}</b><br>${where(s)} · ${fr(s.price,3)} €/L</div>${go(s)}</div>`,{offset:[0,-10],maxWidth:240,autoPanPaddingTopLeft:clearTL,autoPanPaddingBottomRight:clearBR});
     m.on('click',()=>pick(s.id,'map'));
   });
   $('list').innerHTML=stations.map((s,i)=>`<li data-id="${esc(s.id)}"><span class="num${s.hw?' hw':''}" ${tint(s)}>${i+1}</span><button class="name" type="button">${esc(label(s))}</button><span class="sub">${where(s)} · <b>${fr(s.price,3)} €/L</b></span>${go(s)}</li>`).join('');
@@ -274,7 +282,7 @@ function mark(){
 function pick(id,from){
   selected=id;mark();const m=markers[id];if(!m)return;
   if(from==='map')document.querySelector('#list li.on')?.scrollIntoView({block:'nearest'});
-  else{map.setView(m.getLatLng(),Math.max(map.getZoom(),13));m.openPopup()}
+  else{aim(m.getLatLng(),Math.max(map.getZoom(),13));m.openPopup()}
 }
 
 // Lit la position GPS et place le point bleu
@@ -364,13 +372,13 @@ async function findTrip(to,from){
     const line=L.polyline(R.geometry.coordinates.map(([x,y])=>[y,x]),{color:'#3d5afe',weight:5,opacity:.7,interactive:false}).addTo(path);
     L.circleMarker(B.at,{radius:9,color:'#fff',weight:3,fillColor:'#111',fillOpacity:1}).bindTooltip(esc(B.name)).addTo(path);
     if(from)L.circleMarker(A.at,{radius:9,color:'#fff',weight:3,fillColor:'#14161c',fillOpacity:1}).bindTooltip(esc(A.name)).addTo(path);
-    map.fitBounds(line.getBounds(),{padding:[30,30],animate:false});$('zone').hidden=true;render();
+    fit(line.getBounds(),30);$('zone').hidden=true;render();
   }catch(e){if(c===ctrl&&e.name!=='AbortError')say(e.message,true)}
 }
 
 $('loc').onclick=$('loc2').onclick=locate;
 function full(on){
-  document.body.classList.toggle('full',on);map.invalidateSize();$('toast').hidden=true;
+  document.body.classList.toggle('full',on);$('toast').hidden=true;
   const t=on?'Quitter le plein écran':'Carte en plein écran',b=$('full');b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',on);
   $('fi').setAttribute('d',on?'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
   if(!on)document.querySelector('#list li.on')?.scrollIntoView({block:'nearest'});
@@ -384,10 +392,9 @@ function resize(v){
   if(v!==undefined)split[k]=Math.min(k==='h'?84:65,Math.max(k==='h'?20:Math.max(20,32000/innerWidth),v));
   for(const x in START)document.body.style.setProperty('--'+x,(+split[x]||START[x])+'%');
   grip.setAttribute('aria-orientation',k==='h'?'horizontal':'vertical');grip.setAttribute('aria-valuenow',Math.round(+split[k]||START[k]));
-  map.invalidateSize({animate:false});
 }
 const keep=()=>{try{localStorage.e85split=JSON.stringify(split)}catch{}};
-resize();narrow.addEventListener('change',()=>resize());
+resize();aim([46.6,2.4],6);narrow.addEventListener('change',()=>resize());
 let grab=null; // écart entre le doigt et le bord de la poignée
 grip.onpointerdown=e=>{if(e.button)return;e.preventDefault();grip.focus({focusVisible:false});grip.setPointerCapture(e.pointerId);const b=grip.getBoundingClientRect();grab=narrow.matches?e.clientY-b.top:e.clientX-b.left};
 grip.onpointermove=e=>{if(grab!==null)resize(narrow.matches?(e.clientY-grab)/document.body.clientHeight*100:(e.clientX-grab)/innerWidth*100)};
@@ -399,8 +406,9 @@ $('full').onclick=()=>{
   const on=!document.body.classList.contains('full');full(on);
   if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
 };
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false);else map.invalidateSize()});
-addEventListener('resize',()=>map.invalidateSize({animate:false}));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false)});
+// Seul un vrai changement d'écran redimensionne la carte ; elle ne se recentre que si la largeur change
+addEventListener('resize',()=>map.invalidateSize({animate:false,pan:map.getSize().x!==$('map').clientWidth}));
 addEventListener('keydown',e=>{if(e.key==='Escape')full(false)});
 $('f').onsubmit=async e=>{
   e.preventDefault();$('panel').close();const q=$('q').value.trim();if(q.length<3)return say('Écris au moins 3 lettres.',true);
@@ -412,7 +420,7 @@ $('f').onsubmit=async e=>{
   }catch{say('Recherche de lieu indisponible. Déplace la carte à la place.',true)}
 };
 $('zone').onclick=()=>{
-  const b=map.getBounds(),c=map.getCenter(),r=c.distanceTo(b.getNorthEast())/1000;
+  const v=seen(),at=(x,y)=>map.containerPointToLatLng([x,y]),b=L.latLngBounds(at(v.l,v.b),at(v.w,0)),c=b.getCenter(),r=c.distanceTo(b.getNorthEast())/1000;
   if(r>150)return say('Zone trop large : zoome un peu.',true);
   search([c.lat,c.lng],r,b);
 };
