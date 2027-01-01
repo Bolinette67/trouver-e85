@@ -142,7 +142,8 @@ function paint(){
 }
 paint();night.addEventListener('change',paint);
 
-const map=L.map('map',{zoomControl:false}).setView([46.6,2.4],6);
+// zoomSnap 0 : le zoom reste là où les doigts le laissent, sans saut vers un palier
+const map=L.map('map',{zoomControl:false,zoomSnap:0}).setView([46.6,2.4],6);
 const ign=L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{maxZoom:19,attribution:'© IGN'});
 const CREDIT='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://openfreemap.org">OpenFreeMap</a>';
 map.setMaxZoom(19);
