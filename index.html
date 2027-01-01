@@ -28,7 +28,7 @@ button{cursor:pointer}
 .main,a.go{background:var(--g);color:var(--on);border:0;font-weight:600}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
 form,.row{display:flex;gap:8px}form input{flex:1}
-.bar{display:flex;gap:8px}.bar button{padding:0 10px;font-size:15px;white-space:nowrap}.bar .main{flex:1;padding:0 4px}.bar #home{flex:none;width:44px;padding:0;display:grid;place-items:center}#home svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#open{position:relative}#n{position:absolute;top:-5px;right:-3px;padding:1px 7px;border-radius:10px;background:var(--g);color:var(--on);font-size:13px;font-weight:700}
+.bar{display:flex;gap:8px}.bar button{padding:0 10px;font-size:15px;white-space:nowrap}.bar .main{flex:1;padding:0 4px}.bar #home{flex:none;width:44px;padding:0;display:grid;place-items:center}#home{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#home svg{pointer-events:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#open{position:relative}#n{position:absolute;top:-5px;right:-3px;padding:1px 7px;border-radius:10px;background:var(--g);color:var(--on);font-size:13px;font-weight:700}
 dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background:var(--bg);color:var(--ink);box-shadow:0 8px 40px #0006}dialog[open]{display:grid;gap:14px}dialog::backdrop{background:#0007}
 #ft,#fh{display:grid;gap:14px}#ft>label,#fh>label{font-size:13px;color:var(--soft)}#ft input,#fh input{width:100%;display:block;color:var(--ink);font-size:16px}
 .top{display:flex;justify-content:space-between;align-items:center}h2{font-size:20px;margin:0}.x{width:44px;padding:0}
@@ -66,7 +66,7 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 <aside>
 <header>
 <h1>Trouver de l'E85</h1>
-<div class="bar"><button id="loc" class="main" type="button">Autour de moi</button><button id="home" type="button" aria-label="Stations sur le trajet vers mon domicile" title="Vers mon domicile"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button><button id="otrip" type="button" aria-haspopup="dialog">Mon trajet</button><button id="open" type="button" aria-haspopup="dialog">Filtres<span id="n" hidden></span></button></div>
+<div class="bar"><button id="loc" class="main" type="button">Autour de moi</button><button id="home" type="button" aria-label="Stations sur le trajet vers mon domicile" title="Vers mon domicile (appui long : changer l'adresse)"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button><button id="otrip" type="button" aria-haspopup="dialog">Mon trajet</button><button id="open" type="button" aria-haspopup="dialog">Filtres<span id="n" hidden></span></button></div>
 </header>
 <p id="msg" role="status">Active ta position, cherche une ville dans Filtres, ou déplace la carte.</p>
 <ul id="list"></ul>
@@ -481,7 +481,14 @@ async function goHome(){
   try{await position();if(c!==ctrl)return;if(map.distance(me,at)<2000)search(me,+$('radius').value);else findTrip({at,name:'Domicile'},'')}
   catch(e){if(c===ctrl)say(e.message,true)}
 }
-$('home').onclick=()=>home?goHome():askHome(true);
+// Appui court : trajet vers le domicile. Appui long : changer l'adresse
+let hold=0,held=false,from=null;
+const drop=()=>clearTimeout(hold);
+$('home').onpointerdown=e=>{drop();held=false;if(e.button)return;from=[e.clientX,e.clientY];hold=setTimeout(()=>{held=true;navigator.vibrate?.(30);askHome(false)},500)};
+$('home').onpointermove=e=>{if(from&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>12)drop()};
+$('home').onpointerup=$('home').onpointercancel=$('home').onpointerleave=drop;
+$('home').oncontextmenu=e=>e.preventDefault();
+$('home').onclick=e=>{if(held&&e.detail){held=false;return}home?goHome():askHome(true)};
 $('ohome').onclick=()=>{panel.close();askHome(false)};
 $('closeh').onclick=()=>phome.close();
 $('hdel').onclick=()=>{home=null;try{localStorage.removeItem('e85home')}catch{}phome.close()};
