@@ -33,7 +33,6 @@ form,.row{display:flex;gap:8px}form input{flex:1}
 /* Une couleur par bouton, hors des couleurs de prix */
 .bar{display:flex;gap:8px}.bar button{position:relative;flex:1;height:48px;padding:0;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 17%,var(--bg));color:var(--c);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.bar button:active{background:color-mix(in srgb,var(--c) 34%,var(--bg))}.bar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #loc{--c:light-dark(#2358e0,#6b97ff)}#home{--c:light-dark(#7a35dd,#b386ff)}#otrip{--c:light-dark(#c4206f,#ff78b9)}#zone{--c:light-dark(#066f9f,#4cc3f5)}#open{--c:light-dark(#4d576b,#b6bfd1)}
-#zone.fresh::after{content:"";position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:#ffc02e}
 #n{position:absolute;top:3px;right:3px;padding:0 6px;line-height:18px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
 dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background:var(--bg);color:var(--ink);box-shadow:0 8px 40px #0006}dialog[open]{display:grid;gap:14px}dialog::backdrop{background:#0007}
 #ft,#fh{display:grid;gap:14px}#ft>label,#fh>label{font-size:13px;color:var(--soft)}#ft input,#fh input{width:100%;display:block;color:var(--ink);font-size:16px}
@@ -185,8 +184,6 @@ const path=L.layerGroup().addTo(map);
 const begin=()=>{ctrl?.abort();return ctrl=new AbortController()};
 
 const say=(t,err)=>{$('msg').textContent=t;$('msg').className=err?'err':''};
-// Point jaune sur le bouton « zone » quand la carte a bougé depuis la dernière recherche
-const moved=on=>$('zone').classList.toggle('fresh',on);
 const km=(a,s)=>map.distance(a,[s.lat,s.lon])/1000;
 // Sur un trajet, Google Maps reçoit la station en étape puis la destination. Waze et Plans vont à la station.
 const route=s=>({google:'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(trip?`&destination=${trip.b}&waypoints=${s.lat},${s.lon}${trip.own?'':`&origin=${trip.a}`}`:`&destination=${s.lat},${s.lon}`),waze:`https://waze.com/ul?ll=${s.lat},${s.lon}&navigate=yes`,apple:`https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`})[$('nav').value];
@@ -227,7 +224,7 @@ const FIELDS='id,geom,latitude,longitude,cp,ville,pop,e85_prix';
 // center : [lat,lon] ; r : rayon en km ; bounds : limite à la zone visible
 async function search(center,r,bounds){
   const c=begin();trip=null;path.clearLayers();
-  last={center,bounds};origin=me&&(center===me||bounds&&map.distance(me,center)<1e5)?me:center;moved(false);say('Recherche des stations…');
+  last={center,bounds};origin=me&&(center===me||bounds&&map.distance(me,center)<1e5)?me:center;say('Recherche des stations…');
   const where=`e85_prix is not null and within_distance(geom, geom'POINT(${center[1].toFixed(5)} ${center[0].toFixed(5)})', ${r.toFixed(1)}km)`;
   try{
     const res=await fetch(API+'?'+new URLSearchParams({where,select:FIELDS}),{signal:c.signal});
@@ -235,8 +232,8 @@ async function search(center,r,bounds){
     const rows=await res.json();await ready;if(c!==ctrl)return;
     all=rows.map(parse).filter(s=>s&&(!bounds||bounds.contains([s.lat,s.lon])));
     selected=null;$('list').scrollTop=0;render();
-    if(!bounds){fit(L.latLng(center).toBounds(r*2000),0);moved(false)}
-  }catch(e){if(e.name==='AbortError')return;all=[];render();moved(true);say('Impossible de charger les prix. Vérifie ta connexion et réessaie.',true)}
+    if(!bounds){fit(L.latLng(center).toBounds(r*2000),0);}
+  }catch(e){if(e.name==='AbortError')return;all=[];render();say('Impossible de charger les prix. Vérifie ta connexion et réessaie.',true)}
 }
 
 // Partie de la carte que la liste ne recouvre pas, en pixels
@@ -378,7 +375,7 @@ function reach(line,max){
 }
 // range : autonomie restante en km (0 = non précisée), dont 10 % gardés en réserve
 async function findTrip(to,from,range=0){
-  const c=begin(),NO='Calcul d’itinéraire indisponible. Réessaie dans un instant.';moved(false);
+  const c=begin(),NO='Calcul d’itinéraire indisponible. Réessaie dans un instant.';
   try{
     say(from?'Recherche des lieux…':'Localisation en cours…');
     const A=from?await place(from,c):{at:await position(),name:'Moi'};
@@ -405,7 +402,7 @@ async function findTrip(to,from,range=0){
     const line=L.polyline(R.geometry.coordinates.map(([x,y])=>[y,x]),{color:'#3d5afe',weight:5,opacity:.7,interactive:false}).addTo(path);
     L.circleMarker(B.at,{radius:9,color:'#fff',weight:3,fillColor:'#111',fillOpacity:1}).bindTooltip(esc(B.name)).addTo(path);
     if(from)L.circleMarker(A.at,{radius:9,color:'#fff',weight:3,fillColor:'#14161c',fillOpacity:1}).bindTooltip(esc(A.name)).addTo(path);
-    fit(range?L.latLngBounds(way.map(([x,y])=>[y,x])):line.getBounds(),30);moved(false);render();
+    fit(range?L.latLngBounds(way.map(([x,y])=>[y,x])):line.getBounds(),30);render();
   }catch(e){if(c===ctrl&&e.name!=='AbortError')say(e.message,true)}
 }
 
@@ -472,7 +469,6 @@ $('zone').onclick=()=>{
   search([c.lat,c.lng],r,b);
 };
 map.on('zoomend',declutter);
-map.on('dragend zoomend',()=>moved(true));
 $('list').onclick=e=>{const li=e.target.closest('li');if(li&&!e.target.closest('a'))pick(li.dataset.id,'list')};
 const panel=$('panel');
 // Pastille : nombre de filtres différents des réglages de départ
