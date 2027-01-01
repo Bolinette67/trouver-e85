@@ -20,7 +20,7 @@ html,body{overscroll-behavior:none}#list,dialog{overscroll-behavior:contain}
 body{margin:0;height:100dvh;display:grid;grid-template:minmax(0,1fr)/var(--w,33.3%) 12px minmax(0,1fr);background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 /* La carte occupe toute la page ; la liste et la poignée sont posées dessus */
 #wrap{grid-area:1/1/-1/-1}aside,#grip{z-index:2;background:var(--bg)}aside{position:relative;grid-area:1/1;padding-left:env(safe-area-inset-left);display:flex;flex-direction:column;overflow:hidden}
-#grip{position:relative;grid-area:1/2;display:grid;place-items:center;cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none}#grip::before{content:"";width:5px;height:48px;border-radius:3px;background:var(--soft)}#grip:focus-visible{outline-offset:-3px}
+#grip{position:relative;grid-area:1/2;display:grid;place-items:center;cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none}#grip::before{content:"";width:5px;height:48px;border-radius:3px;background:var(--soft)}#grip svg{display:none;width:34px;height:24px;fill:none;stroke:var(--soft);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#grip:active svg{stroke:var(--ink)}#grip:focus-visible{outline-offset:-3px}
 /* Zone tactile plus large que la barre visible */
 #grip::after{content:"";position:absolute;inset:0 -10px;touch-action:none}#grip:active::before{background:var(--g)}
 header{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
@@ -38,11 +38,14 @@ dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background
 #ft,#fh{display:grid;gap:14px}#ft>label,#fh>label{font-size:13px;color:var(--soft)}#ft input,#fh input{width:100%;display:block;color:var(--ink);font-size:16px}
 .top{display:flex;justify-content:space-between;align-items:center}h2{font-size:20px;margin:0}.x{width:44px;padding:0}
 .row label{flex:1;font-size:13px;color:var(--soft)}.row select,.row input{width:100%;display:block;color:var(--ink);font-size:16px}
-#msg{margin:0;padding:10px 16px;font-size:14px;color:var(--soft)}#msg.err{color:var(--warn);font-weight:600}
+/* Messages : posés sur la carte, juste au-dessus de la liste */
+#msg{position:absolute;z-index:1;left:calc(var(--w,33.3%) + 24px);right:12px;bottom:32px;width:fit-content;margin:0 auto;padding:9px 14px;border-radius:14px;background:var(--bg);font-size:14px;box-shadow:0 2px 10px #0005;cursor:pointer}#msg.err{color:var(--warn);font-weight:600}
+#msg.quiet{width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #list{list-style:none;margin:0;padding:0 0 calc(24px + env(safe-area-inset-bottom));overflow-y:auto;flex:1}
 #list li{padding:14px 16px;border-top:1px solid var(--line);display:grid;grid-template-columns:32px 1fr auto;gap:2px 12px;align-items:start;cursor:pointer}
 #list.mini{scroll-snap-type:y mandatory}#list.mini li{scroll-snap-align:start}#list li.on{background:var(--sel)}
 #list button.name{all:unset;cursor:pointer;font-weight:600}#list button.name:focus-visible{outline:3px solid var(--g)}
+.line{grid-column:2;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.line small{font-size:13px;color:var(--soft)}.line .best{padding:0 8px;border-radius:9px;background:var(--g);color:#fff;font-weight:600}
 .num{grid-row:1/3;display:grid;place-items:center;height:32px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:14px}.num.hw{border-radius:9px}
 .sub{font-size:15px;color:var(--soft)}.sub b{color:var(--ink)}#list .num{align-self:center}
 .go{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;text-decoration:none;align-self:center;grid-column:3;grid-row:1/3}.sub{grid-column:2}
@@ -58,8 +61,10 @@ dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background
 .scale{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;color:var(--soft)}.scale i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#12b5a6,#8bc926,#ffc02e,#ff8126,#e5344a)}
 .leaflet-right{right:env(safe-area-inset-right)}
 [hidden]{display:none!important}
-@media(max-width:800px){body{grid-template:var(--h,65%) 34px minmax(0,1fr)/minmax(0,1fr)}aside{grid-area:3/1}#grip{grid-area:2/1;cursor:row-resize;border-radius:18px 18px 0 0}
-.leaflet-bottom{bottom:calc(100% - var(--h,65%))}#grip::before{width:72px;height:7px;border-radius:4px}#grip::after{inset:-10px 0 0}aside{border:0}h1{display:none}header{padding:0 12px 8px}#msg{padding:5px 12px;font-size:13px}#list li{padding:9px 12px}
+@media(max-width:800px){body{grid-template:var(--h,65%) 30px minmax(0,1fr)/minmax(0,1fr)}aside{grid-area:3/1;border-radius:20px 20px 0 0;box-shadow:0 -2px 10px #0003}
+/* Languette au-dessus de la liste ; la zone tactile déborde autour */
+#grip{grid-area:2/1;justify-self:center;width:132px;cursor:row-resize;border-radius:18px 18px 0 0;box-shadow:0 -3px 6px -1px #0003}#grip svg{display:block}
+.leaflet-bottom{bottom:calc(100% - var(--h,65%))}#grip::before{display:none}#grip::after{inset:-14px -36px 0}aside{border:0}h1{display:none}header{padding:12px 12px 10px}#msg{left:12px;bottom:calc(100% - var(--h,65%) + 10px)}#list li{padding:9px 12px}
 dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
 </style>
 </head>
@@ -73,11 +78,10 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 <button id="zone" type="button" aria-label="Rechercher dans la zone affichée" title="Rechercher dans la zone affichée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4.5A1.5 1.5 0 0 1 4.5 3H8M16 3h3.5A1.5 1.5 0 0 1 21 4.5V8M3 16v3.5A1.5 1.5 0 0 0 4.5 21H8"/><circle cx="12.5" cy="12.5" r="4.5"/><path d="M16 16l5 5"/></svg></button>
 <button id="open" type="button" aria-label="Recherche et filtres" title="Recherche et filtres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg><span id="n" hidden></span></button></div>
 </header>
-<p id="msg" role="status">Active ta position, cherche une ville dans Filtres, ou déplace la carte.</p>
 <ul id="list"></ul>
 </aside>
-<div id="grip" role="separator" tabindex="0" aria-label="Taille de la liste" title="Glisser pour changer la taille de la liste, double-clic pour revenir à la taille de départ"></div>
-<div id="wrap"><div id="map"></div></div>
+<div id="grip" role="separator" tabindex="0" aria-label="Taille de la liste" title="Glisser pour changer la taille de la liste, double-clic pour revenir à la taille de départ"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M10 9l7-5 7 5M10 15l7 5 7-5"/></svg></div>
+<div id="wrap"><div id="map"></div><p id="msg" role="status">Active ta position, cherche une ville dans les réglages, ou déplace la carte.</p></div>
 <dialog id="panel" aria-labelledby="pt">
 <div class="top"><h2 id="pt">Recherche et filtres</h2><button id="close" class="x" type="button" aria-label="Fermer">✕</button></div>
 <form id="f"><input id="q" type="search" placeholder="Ville ou adresse" aria-label="Ville ou adresse" autocomplete="off" required minlength="3"><button>Chercher</button></form>
@@ -183,7 +187,10 @@ let trip=null; // trajet en cours : {a,b,own,title,dur,near}
 const path=L.layerGroup().addTo(map);
 const begin=()=>{ctrl?.abort();return ctrl=new AbortController()};
 
-const say=(t,err)=>{$('msg').textContent=t;$('msg').className=err?'err':''};
+// kind : vrai = erreur (reste affichée), 'info' = quelques secondes, 'quiet' = lu par les lecteurs d'écran seulement
+let fade;const say=(t,kind)=>{clearTimeout(fade);const m=$('msg');m.textContent=t;m.className=kind===true?'err':kind==='quiet'?'quiet':'';if(kind==='info')fade=setTimeout(()=>m.className='quiet',8000)};
+$('msg').onclick=()=>{$('msg').className='quiet'};
+const span=m=>m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`;
 const km=(a,s)=>map.distance(a,[s.lat,s.lon])/1000;
 // Sur un trajet, Google Maps reçoit la station en étape puis la destination. Waze et Plans vont à la station.
 const route=s=>({google:'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(trip?`&destination=${trip.b}&waypoints=${s.lat},${s.lon}${trip.own?'':`&origin=${trip.a}`}`:`&destination=${s.lat},${s.lon}`),waze:`https://waze.com/ul?ll=${s.lat},${s.lon}&navigate=yes`,apple:`https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`})[$('nav').value];
@@ -221,6 +228,16 @@ function parse(r){
 }
 
 const FIELDS='id,geom,latitude,longitude,cp,ville,pop,e85_prix';
+// Distance et temps en voiture depuis l'origine, par paquets de 99 stations, une requête par seconde au plus
+let lastTable=0;
+async function roads(c){
+  const o=origin,ll=(a,b)=>b.toFixed(5)+','+a.toFixed(5),near=[...all].sort((a,b)=>km(o,a)-km(o,b)).slice(0,297);
+  for(let i=0;i<near.length;i+=99){
+    await wait(Math.max(0,lastTable+1000-Date.now()));if(c!==ctrl)return;lastTable=Date.now();
+    const part=near.slice(i,i+99),t=await json(`${OSRM}/table/v1/driving/${[ll(...o),...part.map(s=>ll(s.lat,s.lon))].join(';')}?sources=0&annotations=duration,distance`,c,'');
+    part.forEach((s,k)=>{const d=t.distances[0][k+1],u=t.durations[0][k+1];if(d!=null&&u!=null){s.road=d/1000;s.time=Math.max(1,Math.round(u/60))}});
+  }
+}
 // center : [lat,lon] ; r : rayon en km ; bounds : limite à la zone visible
 async function search(center,r,bounds){
   const c=begin();trip=null;path.clearLayers();
@@ -231,8 +248,11 @@ async function search(center,r,bounds){
     if(!res.ok)throw Error(res.status);
     const rows=await res.json();await ready;if(c!==ctrl)return;
     all=rows.map(parse).filter(s=>s&&(!bounds||bounds.contains([s.lat,s.lon])));
+    // Temps par la route : attendus un court instant, sinon la liste s'affiche d'abord à vol d'oiseau
+    const times=roads(c).then(()=>true,()=>false),quick=await Promise.race([times,wait(1500)]);if(c!==ctrl)return;
     selected=null;$('list').scrollTop=0;render();
-    if(!bounds){fit(L.latLng(center).toBounds(r*2000),0);}
+    if(quick===undefined)times.then(ok=>{if(ok&&c===ctrl&&!trip)render()});
+    if(!bounds){fit(L.latLng(center).toBounds(r*2000),0)}
   }catch(e){if(e.name==='AbortError')return;all=[];render();say('Impossible de charger les prix. Vérifie ta connexion et réessaie.',true)}
 }
 
@@ -257,10 +277,13 @@ function render(){
     const k=$('torder').value,late=s=>trip.need&&!trip.low&&s.km>=trip.safe*2/3?0:1;
     stations.sort((a,b)=>(k==='km'?0:late(a)-late(b))||a[k]-b[k]||a.detour-b.detour||a.km-b.km);
   }else{
-    for(const s of stations)s.km=km(origin,s);
+    for(const s of stations)s.km=s.road??km(origin,s);
     const k={price:'price',dist:'km'}[$('sort').value];stations.sort((a,b)=>a[k]-b[k]||a.km-b.km);
   }
-  const where=s=>trip?`<b>+${s.detour} min</b> · ${fr(s.km,0)} km`:`${fr(s.km,1)} km`;
+  const where=s=>`${s.time?`<b>${span(s.time)}</b> · `:''}${fr(s.km,s.km<20?1:0)} km`;
+  // Station conseillée : dans le dernier tiers de l'autonomie, le moins de détour puis le moins cher
+  const best=trip?.need&&!trip.low?stations.filter(s=>s.km>=trip.safe*2/3).sort((a,b)=>a.detour-b.detour||a.price-b.price)[0]:null;
+  const extra=s=>trip?`<small>${s.detour?`détour ${s.detour} min`:'sans détour'}</small>${s===best?'<small class="best">conseillée</small>':''}`:'';
   pins.clearLayers();markers={};
   const ps=stations.map(s=>s.price).sort((a,b)=>a-b),q=f=>ps[Math.floor(f*(ps.length-1))];
   const tint=s=>{const[bg,fg]=s.price<=q(.2)?['#12b5a6','#17181c']:s.price<=q(.45)?['#8bc926','#17181c']:s.price<=q(.7)?['#ffc02e','#17181c']:s.price<=q(.9)?['#ff8126','#17181c']:['#e5344a','#fff'];return`style="background:${bg};color:${fg}"`};
@@ -268,17 +291,16 @@ function render(){
     const m=markers[s.id]=L.marker([s.lat,s.lon],{zIndexOffset:i?0:9999,title:label(s),icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="pin${s.hw?' hw':''}" ${tint(s)}>${i+1}</span>`})}).addTo(pins);
     m.on('click',()=>pick(s.id,'map'));
   });
-  $('list').innerHTML=stations.map((s,i)=>`<li data-id="${esc(s.id)}"><span class="num${s.hw?' hw':''}" ${tint(s)}>${i+1}</span><button class="name" type="button">${esc(label(s))}</button><span class="sub">${where(s)} · <b>${fr(s.price,3)} €/L</b></span>${go(s)}</li>`).join('');
+  $('list').innerHTML=stations.map((s,i)=>`<li data-id="${esc(s.id)}"><span class="num${s.hw?' hw':''}" ${tint(s)}>${i+1}</span><span class="line"><button class="name" type="button">${esc(label(s))}</button>${extra(s)}</span><span class="sub">${where(s)} · <b>${fr(s.price,3)} €/L</b></span>${go(s)}</li>`).join('');
   if(trip){
     const n=stations.length,T=trip.title,R=trip.range;
-    // Station conseillée : dans le dernier tiers de l'autonomie, le moins de détour puis le moins cher
-    const top=trip.need&&!trip.low?stations.filter(s=>s.km>=trip.safe*2/3).sort((a,b)=>a.detour-b.detour||a.price-b.price)[0]:null,best=top?stations.indexOf(top)+1:0;
     if(!n)say(R?`${T} : aucune station E85 accessible avec ${R} km d’autonomie.`:`${T} : aucune station E85 trouvée le long du trajet.`,true);
     else if(trip.low)say(`${T} : attention, aucune station avant la réserve. Celles-ci sont juste à portée.`,true);
-    else if(trip.near)say(`${T} : rien à moins de ${$('tmax').value} min de détour. Voici les plus proches.`,true);
-    else say(`${T} : ${n} station${n>1?'s':''}`+(!R?'':trip.need?` à moins de ${trip.safe} km${best?`. Conseil : la n° ${best}, pour faire le plein le plus tard possible`:''}`:`. Ton autonomie suffit pour arriver.`));
+    else if(trip.near)say(`${T} : rien à moins de ${$('tmax').value} min de détour. Voici les plus proches.`,'info');
+    else if(best)say(`${T} : station conseillée, la n° ${stations.indexOf(best)+1}`,'info');
+    else say(R&&!trip.need?'Ton autonomie suffit pour arriver.':`${T} : ${n} station${n>1?'s':''}`,R&&!trip.need?'info':'quiet');
   }
-  else if(stations.length)say(`${stations.length} station${stations.length>1?'s':''} E85${origin===me?'':' (distances depuis le lieu cherché)'}`);
+  else if(stations.length)say(origin===me?`${stations.length} station${stations.length>1?'s':''} E85`:'Temps et distances depuis le lieu cherché',origin===me?'quiet':'info');
   else say('Aucune station E85 ici. Élargis le rayon ou la zone.',true);
   declutter();if(selected)mark();resize();fillBrands();
 }
@@ -393,7 +415,7 @@ async function findTrip(to,from,range=0){
       const pts=[ll(A.at),...near.map(s=>ll([s.lat,s.lon])),ll(B.at)].join(';'),T=`${OSRM}/table/v1/driving/${pts}`,z=near.length+1;
       const out=await json(`${T}?sources=0&annotations=duration,distance`,c,NO);await wait(1000);
       const back=await json(`${T}?destinations=${z}`,c,NO),base=out.durations[0][z];
-      near.forEach((s,i)=>{const t=out.durations[0][i+1],u=back.durations[i+1][0];s.ok=t!=null&&u!=null;s.detour=Math.max(0,Math.round((t+u-base)/60));s.km=out.distances[0][i+1]/1000});
+      near.forEach((s,i)=>{const t=out.durations[0][i+1],u=back.durations[i+1][0];s.ok=t!=null&&u!=null;s.time=Math.max(1,Math.round(t/60));s.detour=Math.max(0,Math.round((t+u-base)/60));s.km=out.distances[0][i+1]/1000});
     }
     if(c!==ctrl)return;
     const m=Math.round(R.duration/60),h=Math.floor(m/60);
@@ -427,7 +449,7 @@ function resize(v){
   grip.setAttribute('aria-orientation',k==='h'?'horizontal':'vertical');grip.setAttribute('aria-valuenow',Math.round(now));
 }
 const keep=()=>{try{localStorage.e85split=JSON.stringify(split)}catch{}};
-resize();aim([46.6,2.4],6);new ResizeObserver(()=>resize()).observe($('msg'));narrow.addEventListener('change',()=>resize());
+resize();aim([46.6,2.4],6);narrow.addEventListener('change',()=>resize());
 // Élan : au lâcher, la frontière continue à la vitesse du doigt puis ralentit
 let glide=0,trail=[];
 const still=matchMedia('(prefers-reduced-motion:reduce)'),halt=()=>{cancelAnimationFrame(glide);glide=0};
@@ -509,7 +531,7 @@ $('fh').onsubmit=async e=>{
     if(!f||f.properties.score<.5){$('hmsg').textContent='Adresse introuvable. Vérifie la rue et le code postal.';return}
     home={at:[f.geometry.coordinates[1],f.geometry.coordinates[0]],label:f.properties.label};
     try{localStorage.e85home=JSON.stringify(home)}catch{}
-    phome.close();if(thenGo)goHome();else say(`Domicile enregistré : ${home.label}`);
+    phome.close();if(thenGo)goHome();else say(`Domicile enregistré : ${home.label}`,'info');
   }catch{$('hmsg').textContent='Recherche d’adresse indisponible. Réessaie dans un instant.'}
 };
 for(const d of[panel,ptrip,phome])d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)d.close()}};
