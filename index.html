@@ -15,6 +15,8 @@
 :root{color-scheme:light;--bg:light-dark(#fff,#12141c);--ink:light-dark(#1b2540,#f2f4fb);--soft:light-dark(#5f6678,#a3a9bd);--line:light-dark(#e7e9ef,#272b3a);--fill:light-dark(#f0f2f7,#222636);--g:light-dark(#22335c,#4a66d4);--on:#fff;--sel:light-dark(#eaeffa,#232b47);--warn:light-dark(#c2331a,#ff8a70);--edge:light-dark(#fff,#12141c);--mark:light-dark(#1b2540,#fff)}
 :root[data-dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+/* Tirer vers le bas ne recharge pas la page */
+html,body{overscroll-behavior:none}#list,dialog{overscroll-behavior:contain}
 body{margin:0;height:100dvh;display:grid;grid-template:minmax(0,1fr)/var(--w,33.3%) 12px minmax(0,1fr);background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 /* La carte occupe toute la page ; la liste et la poignée sont posées dessus */
 #wrap{grid-area:1/1/-1/-1}aside,#grip{z-index:2;background:var(--bg)}aside{position:relative;grid-area:1/1;padding-left:env(safe-area-inset-left);display:flex;flex-direction:column;overflow:hidden}
@@ -36,7 +38,7 @@ dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background
 #msg{margin:0;padding:10px 16px;font-size:14px;color:var(--soft)}#msg.err{color:var(--warn);font-weight:600}
 #list{list-style:none;margin:0;padding:0 0 calc(24px + env(safe-area-inset-bottom));overflow-y:auto;flex:1}
 #list li{padding:14px 16px;border-top:1px solid var(--line);display:grid;grid-template-columns:32px 1fr auto;gap:2px 12px;align-items:start;cursor:pointer}
-#list li.on{background:var(--sel)}
+#list.mini{scroll-snap-type:y mandatory}#list.mini li{scroll-snap-align:start}#list li.on{background:var(--sel)}
 #list button.name{all:unset;cursor:pointer;font-weight:600}#list button.name:focus-visible{outline:3px solid var(--g)}
 .num{grid-row:1/3;display:grid;place-items:center;height:32px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:14px}.num.hw{border-radius:9px}
 .sub{font-size:15px;color:var(--soft)}.sub b{color:var(--ink)}#list .num{align-self:center}
@@ -231,7 +233,7 @@ async function search(center,r,bounds){
     if(!res.ok)throw Error(res.status);
     const rows=await res.json();await ready;if(c!==ctrl)return;
     all=rows.map(parse).filter(s=>s&&(!bounds||bounds.contains([s.lat,s.lon])));
-    selected=null;render();
+    selected=null;$('list').scrollTop=0;render();
     if(!bounds){fit(L.latLng(center).toBounds(r*2000),0);$('zone').hidden=true}
   }catch(e){if(e.name==='AbortError')return;all=[];render();$('zone').hidden=false;say('Impossible de charger les prix. Vérifie ta connexion et réessaie.',true)}
 }
@@ -280,7 +282,7 @@ function render(){
   }
   else if(stations.length)say(`${stations.length} station${stations.length>1?'s':''} E85${origin===me?'':' (distances depuis le lieu cherché)'}`);
   else say('Aucune station E85 ici. Élargis le rayon ou la zone.',true);
-  declutter();if(selected)mark();fillBrands();
+  declutter();if(selected)mark();resize();fillBrands();
 }
 // Étiquettes qui se chevauchent : les mieux classées gardent leur prix, les autres deviennent des points
 function declutter(){
@@ -302,8 +304,7 @@ function pick(id,from){
   const li=document.querySelector('#list li.on');
   if(from==='list'){li.scrollIntoView({block:'nearest'});return aim(m.getLatLng(),Math.max(map.getZoom(),13))}
   if(document.body.classList.contains('full'))full(false);
-  const miss=li.offsetHeight+16-(document.body.clientHeight-$('list').getBoundingClientRect().top);
-  halt();if(narrow.matches&&miss>0)resize((grip.offsetTop-miss)/document.body.clientHeight*100);
+  halt();resize();
   li.scrollIntoView({block:'center'});
   // Repère passé sous la liste : la carte glisse juste assez pour le montrer
   const v=seen(),q=map.latLngToContainerPoint(m.getLatLng()),dx=Math.min(0,q.x-v.l-30),dy=Math.max(0,q.y-v.b+30);
@@ -400,7 +401,7 @@ async function findTrip(to,from,range=0){
     if(c!==ctrl)return;
     const m=Math.round(R.duration/60),h=Math.floor(m/60);
     trip={a:A.at,b:B.at,own:!from,range,safe:Math.floor(range*.9),length:R.distance/1000,title:`${A.name} → ${B.name} (${h?`${h} h ${String(m%60).padStart(2,'0')}`:`${m} min`})`};
-    last=null;all=near.filter(s=>s.ok&&(!range||s.km<=range));selected=null;path.clearLayers();
+    last=null;all=near.filter(s=>s.ok&&(!range||s.km<=range));selected=null;$('list').scrollTop=0;path.clearLayers();
     const line=L.polyline(R.geometry.coordinates.map(([x,y])=>[y,x]),{color:'#3d5afe',weight:5,opacity:.7,interactive:false}).addTo(path);
     L.circleMarker(B.at,{radius:9,color:'#fff',weight:3,fillColor:'#111',fillOpacity:1}).bindTooltip(esc(B.name)).addTo(path);
     if(from)L.circleMarker(A.at,{radius:9,color:'#fff',weight:3,fillColor:'#14161c',fillOpacity:1}).bindTooltip(esc(A.name)).addTo(path);
@@ -410,7 +411,7 @@ async function findTrip(to,from,range=0){
 
 $('loc').onclick=$('loc2').onclick=locate;
 function full(on){
-  document.body.classList.toggle('full',on);$('toast').hidden=true;
+  document.body.classList.toggle('full',on);resize();$('toast').hidden=true;
   const t=on?'Quitter le plein écran':'Carte en plein écran',b=$('full');b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',on);
   $('fi').setAttribute('d',on?'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
   if(!on)document.querySelector('#list li.on')?.scrollIntoView({block:'nearest'});
@@ -419,14 +420,23 @@ function full(on){
 const grip=$('grip'),narrow=matchMedia('(max-width:800px)');
 let split={};try{split=JSON.parse(localStorage.e85split||'{}')||{}}catch{}
 const START={h:65,w:33.3};
+// Téléphone : la liste garde toujours la place d'afficher une station entière
+function lowest(){
+  const H=document.body.clientHeight,l=$('list'),li=l.querySelector('li.on')||l.querySelector('li');
+  if(document.body.classList.contains('full')||!H)return 84;
+  const safe=parseFloat(getComputedStyle(l).paddingBottom)-24;
+  return(H-grip.offsetHeight-l.offsetTop-(li?.offsetHeight||70)-8-safe)/H*100;
+}
 function resize(v){
-  const k=narrow.matches?'h':'w';
-  if(v!==undefined)split[k]=Math.min(k==='h'?84:65,Math.max(k==='h'?20:Math.max(20,32000/innerWidth),v));
-  for(const x in START)document.body.style.setProperty('--'+x,(+split[x]||START[x])+'%');
-  grip.setAttribute('aria-orientation',k==='h'?'horizontal':'vertical');grip.setAttribute('aria-valuenow',Math.round(+split[k]||START[k]));
+  const k=narrow.matches?'h':'w',max=k==='h'?lowest():65;
+  if(v!==undefined)split[k]=Math.min(max,Math.max(k==='h'?20:Math.max(20,32000/innerWidth),v));
+  const now=Math.min(max,+split[k]||START[k]);
+  for(const x in START)document.body.style.setProperty('--'+x,(x===k?now:+split[x]||START[x])+'%');
+  $('list').classList.toggle('mini',k==='h'&&now>max-1);
+  grip.setAttribute('aria-orientation',k==='h'?'horizontal':'vertical');grip.setAttribute('aria-valuenow',Math.round(now));
 }
 const keep=()=>{try{localStorage.e85split=JSON.stringify(split)}catch{}};
-resize();aim([46.6,2.4],6);narrow.addEventListener('change',()=>resize());
+resize();aim([46.6,2.4],6);new ResizeObserver(()=>resize()).observe($('msg'));narrow.addEventListener('change',()=>resize());
 // Élan : au lâcher, la frontière continue à la vitesse du doigt puis ralentit
 let glide=0,trail=[];
 const still=matchMedia('(prefers-reduced-motion:reduce)'),halt=()=>{cancelAnimationFrame(glide);glide=0};
@@ -457,6 +467,7 @@ $('full').onclick=()=>{
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false)});
 // Seul un vrai changement d'écran redimensionne la carte ; elle ne se recentre que si la largeur change
+addEventListener('resize',()=>resize());
 addEventListener('resize',()=>map.invalidateSize({animate:false,pan:map.getSize().x!==$('map').clientWidth}));
 addEventListener('keydown',e=>{if(e.key==='Escape')full(false)});
 $('f').onsubmit=async e=>{
