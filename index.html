@@ -30,7 +30,11 @@ button{cursor:pointer}
 .main,a.go{background:var(--g);color:var(--on);border:0;font-weight:600}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
 form,.row{display:flex;gap:8px}form input{flex:1}
-.bar{display:flex;gap:8px}.bar button{padding:0 10px;font-size:15px;white-space:nowrap}.bar .main{flex:1;padding:0 4px}.bar #home{flex:none;width:44px;padding:0;display:grid;place-items:center}#home{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#home svg{pointer-events:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#open{position:relative}#n{position:absolute;top:-5px;right:-3px;padding:1px 7px;border-radius:10px;background:var(--g);color:var(--on);font-size:13px;font-weight:700}
+/* Une couleur par bouton, hors des couleurs de prix */
+.bar{display:flex;gap:8px}.bar button{position:relative;flex:1;height:48px;padding:0;display:grid;place-items:center;background:var(--c);color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.bar button:active{filter:brightness(.85)}.bar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#loc{--c:#2f6bff}#home{--c:#8b46f0}#otrip{--c:#db2f86}#zone{--c:#0a7fb5}#open{--c:#5b6579}
+#zone.fresh::after{content:"";position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:#ffc02e}
+#n{position:absolute;top:3px;right:3px;padding:0 6px;line-height:18px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
 dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background:var(--bg);color:var(--ink);box-shadow:0 8px 40px #0006}dialog[open]{display:grid;gap:14px}dialog::backdrop{background:#0007}
 #ft,#fh{display:grid;gap:14px}#ft>label,#fh>label{font-size:13px;color:var(--soft)}#ft input,#fh input{width:100%;display:block;color:var(--ink);font-size:16px}
 .top{display:flex;justify-content:space-between;align-items:center}h2{font-size:20px;margin:0}.x{width:44px;padding:0}
@@ -47,20 +51,16 @@ dialog{width:min(440px,100%);border:0;border-radius:18px;padding:18px;background
 #wrap{position:relative;padding-top:env(safe-area-inset-top)}#map{position:absolute;inset:0;z-index:0}
 .pin{display:grid;place-items:center;width:30px;height:30px;transform:translate(-50%,-50%);background:var(--g);color:#fff;border:2px solid var(--edge);border-radius:50%;font:700 14px/1 system-ui;box-shadow:0 1px 5px #0006}.pin.hw{border-radius:9px}.pin.hw.dot:not(.on){border-radius:4px}
 .pin.dot:not(.on){width:14px;height:14px;font-size:0}.pin.on{box-shadow:0 0 0 4px var(--mark),0 0 0 6px var(--edge)}
-/* Une seule rangée calée à droite : rien ne bouge quand la liste grandit ou que « Rechercher » apparaît */
-#tools{position:absolute;z-index:1;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));max-width:calc(100% - 24px);display:flex;gap:8px}#tools button{flex:none;width:44px;padding:0;background:var(--bg);display:grid;place-items:center;box-shadow:0 2px 8px #0004}
-#tools #zone{flex:0 1 auto;width:auto;padding:0 16px;border-radius:22px;background:var(--g);font-size:15px;white-space:nowrap;overflow:hidden}
-#toast{position:absolute;z-index:1;left:16px;right:16px;bottom:calc(32px + env(safe-area-inset-bottom));margin:0 auto;width:fit-content;padding:8px 14px;border-radius:10px;background:var(--bg);font-size:14px;box-shadow:0 2px 8px #0004}
-#tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .go svg{width:20px;height:20px;fill:currentColor;margin:1px 2px 0 0}
 .leaflet-container{font:inherit;background:#eef0f3}
 #map .leaflet-control-attribution{font-size:11px;background:var(--bg);color:var(--soft);transition:opacity .5s}#map .leaflet-control-attribution.off{opacity:0;pointer-events:none}.src{margin:0;font-size:13px;color:var(--soft)}a{color:light-dark(#3048d8,#9db0ff)}
 /* La carte reste claire, même quand les boutons et la liste sont sombres */
 #map{--edge:#fff;--mark:#1b2540}
 .scale{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;color:var(--soft)}.scale i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#12b5a6,#8bc926,#ffc02e,#ff8126,#e5344a)}
-body.full aside,body.full #grip{display:none}body.full .leaflet-bottom{bottom:env(safe-area-inset-bottom)}.leaflet-right{right:env(safe-area-inset-right)}
+.leaflet-right{right:env(safe-area-inset-right)}
 [hidden]{display:none!important}
-@media(max-width:800px){body{grid-template:var(--h,65%) 34px minmax(0,1fr)/minmax(0,1fr)}aside{grid-area:3/1}#grip{grid-area:2/1;cursor:row-resize;border-radius:18px 18px 0 0}body:not(.full) .leaflet-bottom{bottom:calc(100% - var(--h,65%))}#grip::before{width:72px;height:7px;border-radius:4px}#grip::after{inset:-10px 0 0}aside{border:0}h1{display:none}header{padding:0 12px 8px}#msg{padding:5px 12px;font-size:13px}#list li{padding:9px 12px}
+@media(max-width:800px){body{grid-template:var(--h,65%) 34px minmax(0,1fr)/minmax(0,1fr)}aside{grid-area:3/1}#grip{grid-area:2/1;cursor:row-resize;border-radius:18px 18px 0 0}
+.leaflet-bottom{bottom:calc(100% - var(--h,65%))}#grip::before{width:72px;height:7px;border-radius:4px}#grip::after{inset:-10px 0 0}aside{border:0}h1{display:none}header{padding:0 12px 8px}#msg{padding:5px 12px;font-size:13px}#list li{padding:9px 12px}
 dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
 </style>
 </head>
@@ -68,16 +68,17 @@ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;pad
 <aside>
 <header>
 <h1>Trouver de l'E85</h1>
-<div class="bar"><button id="loc" class="main" type="button">Autour de moi</button><button id="home" type="button" aria-label="Stations sur le trajet vers mon domicile" title="Vers mon domicile (appui long : changer l'adresse)"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button><button id="otrip" type="button" aria-haspopup="dialog">Mon trajet</button><button id="open" type="button" aria-haspopup="dialog">Filtres<span id="n" hidden></span></button></div>
+<div class="bar"><button id="loc" type="button" aria-label="Stations autour de moi" title="Stations autour de moi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+<button id="home" type="button" aria-label="Trajet vers mon domicile (appui long : changer l’adresse)" title="Trajet vers mon domicile (appui long : changer l’adresse)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
+<button id="otrip" type="button" aria-label="Stations sur mon trajet" title="Stations sur mon trajet" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg></button>
+<button id="zone" type="button" aria-label="Rechercher dans la zone affichée" title="Rechercher dans la zone affichée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4.5A1.5 1.5 0 0 1 4.5 3H8M16 3h3.5A1.5 1.5 0 0 1 21 4.5V8M3 16v3.5A1.5 1.5 0 0 0 4.5 21H8"/><circle cx="12.5" cy="12.5" r="4.5"/><path d="M16 16l5 5"/></svg></button>
+<button id="open" type="button" aria-label="Recherche et filtres" title="Recherche et filtres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg><span id="n" hidden></span></button></div>
 </header>
 <p id="msg" role="status">Active ta position, cherche une ville dans Filtres, ou déplace la carte.</p>
 <ul id="list"></ul>
 </aside>
 <div id="grip" role="separator" tabindex="0" aria-label="Taille de la liste" title="Glisser pour changer la taille de la liste, double-clic pour revenir à la taille de départ"></div>
-<div id="wrap"><div id="map"></div>
-<div id="tools"><button id="zone" class="main" type="button">Rechercher dans cette zone</button><button id="full" type="button" aria-pressed="false" aria-label="Carte en plein écran" title="Carte en plein écran"><svg viewBox="0 0 24 24"><path id="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
-<button id="loc2" type="button" aria-label="Autour de ma position" title="Autour de ma position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
-<p id="toast" role="status" hidden></p></div>
+<div id="wrap"><div id="map"></div></div>
 <dialog id="panel" aria-labelledby="pt">
 <div class="top"><h2 id="pt">Recherche et filtres</h2><button id="close" class="x" type="button" aria-label="Fermer">✕</button></div>
 <form id="f"><input id="q" type="search" placeholder="Ville ou adresse" aria-label="Ville ou adresse" autocomplete="off" required minlength="3"><button>Chercher</button></form>
@@ -183,9 +184,9 @@ let trip=null; // trajet en cours : {a,b,own,title,dur,near}
 const path=L.layerGroup().addTo(map);
 const begin=()=>{ctrl?.abort();return ctrl=new AbortController()};
 
-const say=(t,err)=>{$('msg').textContent=t;$('msg').className=err?'err':'';toast()};
-// En plein écran la liste est masquée : les messages passent sur la carte
-let timer;const toast=()=>{clearTimeout(timer);const t=$('toast');t.textContent=$('msg').textContent;t.hidden=!document.body.classList.contains('full');timer=setTimeout(()=>t.hidden=true,5000)};
+const say=(t,err)=>{$('msg').textContent=t;$('msg').className=err?'err':''};
+// Point jaune sur le bouton « zone » quand la carte a bougé depuis la dernière recherche
+const moved=on=>$('zone').classList.toggle('fresh',on);
 const km=(a,s)=>map.distance(a,[s.lat,s.lon])/1000;
 // Sur un trajet, Google Maps reçoit la station en étape puis la destination. Waze et Plans vont à la station.
 const route=s=>({google:'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(trip?`&destination=${trip.b}&waypoints=${s.lat},${s.lon}${trip.own?'':`&origin=${trip.a}`}`:`&destination=${s.lat},${s.lon}`),waze:`https://waze.com/ul?ll=${s.lat},${s.lon}&navigate=yes`,apple:`https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`})[$('nav').value];
@@ -226,7 +227,7 @@ const FIELDS='id,geom,latitude,longitude,cp,ville,pop,e85_prix';
 // center : [lat,lon] ; r : rayon en km ; bounds : limite à la zone visible
 async function search(center,r,bounds){
   const c=begin();trip=null;path.clearLayers();
-  last={center,bounds};origin=me&&(center===me||bounds&&map.distance(me,center)<1e5)?me:center;$('zone').hidden=true;say('Recherche des stations…');
+  last={center,bounds};origin=me&&(center===me||bounds&&map.distance(me,center)<1e5)?me:center;moved(false);say('Recherche des stations…');
   const where=`e85_prix is not null and within_distance(geom, geom'POINT(${center[1].toFixed(5)} ${center[0].toFixed(5)})', ${r.toFixed(1)}km)`;
   try{
     const res=await fetch(API+'?'+new URLSearchParams({where,select:FIELDS}),{signal:c.signal});
@@ -234,14 +235,14 @@ async function search(center,r,bounds){
     const rows=await res.json();await ready;if(c!==ctrl)return;
     all=rows.map(parse).filter(s=>s&&(!bounds||bounds.contains([s.lat,s.lon])));
     selected=null;$('list').scrollTop=0;render();
-    if(!bounds){fit(L.latLng(center).toBounds(r*2000),0);$('zone').hidden=true}
-  }catch(e){if(e.name==='AbortError')return;all=[];render();$('zone').hidden=false;say('Impossible de charger les prix. Vérifie ta connexion et réessaie.',true)}
+    if(!bounds){fit(L.latLng(center).toBounds(r*2000),0);moved(false)}
+  }catch(e){if(e.name==='AbortError')return;all=[];render();moved(true);say('Impossible de charger les prix. Vérifie ta connexion et réessaie.',true)}
 }
 
 // Partie de la carte que la liste ne recouvre pas, en pixels
 function seen(){
-  const z=map.getSize(),g=grip.getBoundingClientRect(),all=document.body.classList.contains('full');
-  return{l:all||narrow.matches?0:g.right,b:all||!narrow.matches?z.y:g.top,w:z.x,h:z.y};
+  const z=map.getSize(),g=grip.getBoundingClientRect();
+  return{l:narrow.matches?0:g.right,b:narrow.matches?g.top:z.y,w:z.x,h:z.y};
 }
 const notch=()=>parseFloat(getComputedStyle($('wrap')).paddingTop)||0;
 // Cadre une zone dans la partie visible
@@ -303,7 +304,6 @@ function pick(id,from){
   selected=id;declutter();mark();
   const li=document.querySelector('#list li.on');
   if(from==='list'){li.scrollIntoView({block:'nearest'});return aim(m.getLatLng(),Math.max(map.getZoom(),13))}
-  if(document.body.classList.contains('full'))full(false);
   halt();resize();
   li.scrollIntoView({block:'center'});
   // Repère passé sous la liste : la carte glisse juste assez pour le montrer
@@ -378,7 +378,7 @@ function reach(line,max){
 }
 // range : autonomie restante en km (0 = non précisée), dont 10 % gardés en réserve
 async function findTrip(to,from,range=0){
-  const c=begin(),NO='Calcul d’itinéraire indisponible. Réessaie dans un instant.';$('zone').hidden=true;
+  const c=begin(),NO='Calcul d’itinéraire indisponible. Réessaie dans un instant.';moved(false);
   try{
     say(from?'Recherche des lieux…':'Localisation en cours…');
     const A=from?await place(from,c):{at:await position(),name:'Moi'};
@@ -405,17 +405,11 @@ async function findTrip(to,from,range=0){
     const line=L.polyline(R.geometry.coordinates.map(([x,y])=>[y,x]),{color:'#3d5afe',weight:5,opacity:.7,interactive:false}).addTo(path);
     L.circleMarker(B.at,{radius:9,color:'#fff',weight:3,fillColor:'#111',fillOpacity:1}).bindTooltip(esc(B.name)).addTo(path);
     if(from)L.circleMarker(A.at,{radius:9,color:'#fff',weight:3,fillColor:'#14161c',fillOpacity:1}).bindTooltip(esc(A.name)).addTo(path);
-    fit(range?L.latLngBounds(way.map(([x,y])=>[y,x])):line.getBounds(),30);$('zone').hidden=true;render();
+    fit(range?L.latLngBounds(way.map(([x,y])=>[y,x])):line.getBounds(),30);moved(false);render();
   }catch(e){if(c===ctrl&&e.name!=='AbortError')say(e.message,true)}
 }
 
-$('loc').onclick=$('loc2').onclick=locate;
-function full(on){
-  document.body.classList.toggle('full',on);resize();$('toast').hidden=true;
-  const t=on?'Quitter le plein écran':'Carte en plein écran',b=$('full');b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',on);
-  $('fi').setAttribute('d',on?'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
-  if(!on)document.querySelector('#list li.on')?.scrollIntoView({block:'nearest'});
-}
+$('loc').onclick=locate;
 // Frontière carte / liste : --h = hauteur de la carte (téléphone), --w = largeur de la liste (ordinateur), en %
 const grip=$('grip'),narrow=matchMedia('(max-width:800px)');
 let split={};try{split=JSON.parse(localStorage.e85split||'{}')||{}}catch{}
@@ -423,7 +417,7 @@ const START={h:65,w:33.3};
 // Téléphone : la liste garde toujours la place d'afficher une station entière
 function lowest(){
   const H=document.body.clientHeight,l=$('list'),li=l.querySelector('li.on')||l.querySelector('li');
-  if(document.body.classList.contains('full')||!H)return 84;
+  if(!H)return 84;
   const safe=parseFloat(getComputedStyle(l).paddingBottom)-24;
   return(H-grip.offsetHeight-l.offsetTop-(li?.offsetHeight||70)-8-safe)/H*100;
 }
@@ -457,19 +451,12 @@ grip.onpointermove=e=>{if(grab===null)return;const v=narrow.matches?(e.clientY-g
 grip.onpointerup=grip.onpointercancel=e=>{if(grab!==null){grab=null;coast(e.timeStamp)}};
 grip.ondblclick=()=>{halt();resize(START[narrow.matches?'h':'w']);keep()};
 grip.onkeydown=e=>{const d={ArrowUp:-5,ArrowLeft:-5,ArrowDown:5,ArrowRight:5}[e.key];if(d){e.preventDefault();halt();resize(+grip.getAttribute('aria-valuenow')+d);keep()}};
-// Téléphone : toujours à la verticale (possible dans l'appli installée ou en plein écran)
+// Téléphone : toujours à la verticale (possible seulement dans l'appli installée)
 const upright=()=>{try{if(matchMedia('(pointer:coarse)').matches)screen.orientation?.lock?.('portrait')?.catch(()=>{})}catch{}};
 upright();
-// Vrai plein écran quand le navigateur le permet, sinon la carte remplit seulement la page
-$('full').onclick=()=>{
-  const on=!document.body.classList.contains('full');full(on);
-  if(on)document.documentElement.requestFullscreen?.().then(upright).catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
-};
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false)});
 // Seul un vrai changement d'écran redimensionne la carte ; elle ne se recentre que si la largeur change
 addEventListener('resize',()=>resize());
 addEventListener('resize',()=>map.invalidateSize({animate:false,pan:map.getSize().x!==$('map').clientWidth}));
-addEventListener('keydown',e=>{if(e.key==='Escape')full(false)});
 $('f').onsubmit=async e=>{
   e.preventDefault();$('panel').close();const q=$('q').value.trim();if(q.length<3)return say('Écris au moins 3 lettres.',true);
   say('Recherche du lieu…');
@@ -485,7 +472,7 @@ $('zone').onclick=()=>{
   search([c.lat,c.lng],r,b);
 };
 map.on('zoomend',declutter);
-map.on('dragend zoomend',()=>{$('zone').hidden=false});
+map.on('dragend zoomend',()=>moved(true));
 $('list').onclick=e=>{const li=e.target.closest('li');if(li&&!e.target.closest('a'))pick(li.dataset.id,'list')};
 const panel=$('panel');
 // Pastille : nombre de filtres différents des réglages de départ
