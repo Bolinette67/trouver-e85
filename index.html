@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#14161c">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Trouver de l'E85</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2322335c'/%3E%3Cpath d='M16 5c5 7 8 10 8 14a8 8 0 0 1-16 0c0-4 3-7 8-14z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
 <style>
@@ -385,7 +387,13 @@ grip.onpointermove=e=>{if(grab!==null)resize(narrow.matches?(e.clientY-grab)/doc
 grip.onpointerup=grip.onpointercancel=()=>{if(grab!==null){grab=null;keep()}};
 grip.ondblclick=()=>{resize(START[narrow.matches?'h':'w']);keep()};
 grip.onkeydown=e=>{const d={ArrowUp:-5,ArrowLeft:-5,ArrowDown:5,ArrowRight:5}[e.key];if(d){e.preventDefault();resize(+grip.getAttribute('aria-valuenow')+d);keep()}};
-$('full').onclick=()=>full(!document.body.classList.contains('full'));
+// Vrai plein écran quand le navigateur le permet, sinon la carte remplit seulement la page
+$('full').onclick=()=>{
+  const on=!document.body.classList.contains('full');full(on);
+  if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false);else map.invalidateSize()});
+addEventListener('resize',()=>map.invalidateSize({animate:false}));
 addEventListener('keydown',e=>{if(e.key==='Escape')full(false)});
 $('f').onsubmit=async e=>{
   e.preventDefault();$('panel').close();const q=$('q').value.trim();if(q.length<3)return say('Écris au moins 3 lettres.',true);
@@ -416,6 +424,8 @@ $('closet').onclick=()=>ptrip.close();
 for(const d of[panel,ptrip])d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)d.close()}};
 $('ft').onsubmit=e=>{e.preventDefault();ptrip.close();findTrip($('to').value.trim(),$('from').value.trim())};
 for(const k of PREFS)$(k).onchange=()=>{save();count();if(k==='theme')paint();else if(k==='base')showBase();else if(k==='radius'){if(last&&!last.bounds)search(last.center,+$('radius').value)}else if(all.length){map.closePopup();render()}};
+
+if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 
 // Localisation automatique si elle a déjà été autorisée
 navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate()}).catch(()=>{});
