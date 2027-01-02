@@ -58,6 +58,8 @@ details{border-top:1px solid var(--line)}summary{display:flex;align-items:center
 /* La carte passe sous la caméra, les boutons restent dans la zone visible */
 #wrap{position:relative;padding-top:env(safe-area-inset-top)}#map{position:absolute;inset:0;z-index:0}
 .pin{display:grid;place-items:center;width:30px;height:30px;transform:translate(-50%,-50%);background:var(--g);color:#fff;border:2px solid var(--edge);border-radius:50%;font:700 14px/1 system-ui;box-shadow:0 1px 5px #0006}.pin.hw{border-radius:9px}.pin.hw.dot:not(.on){border-radius:4px}
+.num.dry,.pin.dry{background:linear-gradient(135deg,transparent 46%,#fff 46% 54%,transparent 54%) #8b92a3}.out .km,.out .det{color:var(--soft)}.line .best.none{background:none;padding:0;font-size:14px;color:var(--warn)}
+.h24{align-self:center;padding:0 5px;border:1px solid var(--line);border-radius:6px;font-size:11px;line-height:16px;color:var(--ink)}.note{grid-column:2;font-size:13px;color:light-dark(#a84b00,#ffb35c)}.old .num,.old .go{grid-row:1/4}
 .pin.dot:not(.on){width:14px;height:14px;font-size:0}.pin.on{box-shadow:0 0 0 4px var(--mark),0 0 0 6px var(--edge)}
 .go svg{width:20px;height:20px;fill:currentColor;margin:1px 2px 0 0}
 .leaflet-container{font:inherit;background:#eef0f3}
@@ -193,7 +195,7 @@ showBase();
 map.attributionControl.setPrefix(false); // prix et itinéraires : cités dans le panneau des réglages
 
 const pins=L.layerGroup().addTo(map);
-let me=null,origin=null,meDot=null,all=[],stations=[],markers={},selected=null,ctrl=null,last=null;
+let me=null,origin=null,meDot=null,all=[],stations=[],dry=[],markers={},selected=null,ctrl=null,last=null;
 let trip=null; // trajet en cours : {a,b,own,title,dur,near}
 const path=L.layerGroup().addTo(map);
 const begin=()=>{ctrl?.abort();return ctrl=new AbortController()};
@@ -213,7 +215,7 @@ try{Object.assign(brands,JSON.parse(localStorage.e85brands||'{}'))}catch{}
 const label=s=>brands[s.id]||`Station à ${s.town}`;
 const asked=new Set();
 async function fillBrands(){
-  const miss=stations.filter(s=>!brands[s.id]&&!asked.has(s.id)).slice(0,60);if(!miss.length)return;
+  const miss=[...stations,...dry].filter(s=>!brands[s.id]&&!asked.has(s.id)).slice(0,60);if(!miss.length)return;
   for(const s of miss)asked.add(s.id);
   try{
     const q=`[out:json][timeout:20];(${miss.map(s=>`nwr[amenity=fuel](around:150,${s.lat},${s.lon});`).join('')});out tags center;`;
@@ -233,12 +235,14 @@ async function fillBrands(){
 }
 
 function parse(r){
-  const lat=+(r.geom?.lat??r.latitude/1e5),lon=+(r.geom?.lon??r.longitude/1e5),price=+r.e85_prix;
-  if(!price||!isFinite(lat)||!isFinite(lon))return null;
-  return{id:String(r.id),lat,lon,price,town:r.ville||r.cp||'?',hw:r.pop==='A'};
+  const lat=+(r.geom?.lat??r.latitude/1e5),lon=+(r.geom?.lon??r.longitude/1e5),price=+r.e85_prix,days=d=>d?Math.max(0,Math.floor((Date.now()-new Date(d))/864e5)):0;
+  if(!price&&!r.e85_rupture_debut||!isFinite(lat)||!isFinite(lon))return null;
+  return{id:String(r.id),lat,lon,price,dry:!price,since:days(price?r.e85_maj:r.e85_rupture_debut),day:r.horaires_automate_24_24==='Oui',town:r.ville||r.cp||'?',hw:r.pop==='A'};
 }
 
-const FIELDS='id,geom,latitude,longitude,cp,ville,pop,e85_prix';
+const FIELDS='id,geom,latitude,longitude,cp,ville,pop,e85_prix,e85_maj,e85_rupture_debut,horaires_automate_24_24';
+// Au-delà de OLD jours : prix signalé comme ancien ; rupture sans doute oubliée, donc masquée
+const OLD=30,KNOWN=()=>`(e85_prix is not null or (e85_rupture_type='temporaire' and e85_rupture_debut>=date'${new Date(Date.now()-OLD*864e5).toISOString().slice(0,10)}'))`;
 // Distance et temps en voiture depuis l'origine, par paquets de 99 stations, une requête par seconde au plus
 let lastTable=0;
 async function roads(c){
@@ -253,7 +257,7 @@ async function roads(c){
 async function search(center,r,bounds){
   const c=begin();trip=null;path.clearLayers();
   last={center,bounds};origin=me&&(center===me||bounds&&map.distance(me,center)<1e5)?me:center;say('Recherche des stations…');
-  const where=`e85_prix is not null and within_distance(geom, geom'POINT(${center[1].toFixed(5)} ${center[0].toFixed(5)})', ${r.toFixed(1)}km)`;
+  const where=`${KNOWN()} and within_distance(geom, geom'POINT(${center[1].toFixed(5)} ${center[0].toFixed(5)})', ${r.toFixed(1)}km)`;
   try{
     const res=await fetch(API+'?'+new URLSearchParams({where,select:FIELDS}),{signal:c.signal});
     if(!res.ok)throw Error(res.status);
@@ -278,31 +282,36 @@ function fit(bounds,pad){const v=seen();map.fitBounds(bounds,{paddingTopLeft:[v.
 // Place un point au milieu de la partie visible
 function aim(at,zoom){const v=seen();map.setView(map.unproject(map.project(at,zoom).subtract([v.l/2,(v.b-v.h)/2]),zoom),zoom)}
 function render(){
-  stations=[...all];
+  stations=all.filter(s=>!s.dry);dry=all.filter(s=>s.dry);
   if(trip){
     // Avec une autonomie : rester hors réserve si possible, et viser la fin du réservoir (dernier tiers) en premier
-    const max=+$('tmax').value,ok=trip.range?all.filter(s=>s.km<=trip.safe):all,pool=ok.length?ok:all;
-    trip.low=!ok.length&&all.length>0;trip.need=trip.range&&trip.length>trip.safe;
-    stations=pool.filter(s=>s.detour<=max);
+    const max=+$('tmax').value,full=stations,ok=trip.range?full.filter(s=>s.km<=trip.safe):full,pool=ok.length?ok:full;
+    trip.low=!ok.length&&full.length>0;trip.need=trip.range&&trip.length>trip.safe;
+    stations=pool.filter(s=>s.detour<=max);dry=dry.filter(s=>s.detour<=max);
     trip.near=!stations.length;if(trip.near)stations=[...pool].sort((a,b)=>a.detour-b.detour).slice(0,3);
     const k=$('torder').value,late=s=>trip.need&&!trip.low&&s.km>=trip.safe*2/3?0:1;
     stations.sort((a,b)=>(k==='km'?0:late(a)-late(b))||a[k]-b[k]||a.detour-b.detour||a.km-b.km);
   }else{
-    for(const s of stations)s.km=s.road??km(origin,s);
+    for(const s of all)s.km=s.road??km(origin,s);
     const k={price:'price',dist:'km'}[$('sort').value];stations.sort((a,b)=>a[k]-b[k]||a.km-b.km);
   }
-  // Station conseillée : dans le dernier tiers de l'autonomie, le moins de détour puis le moins cher
-  const best=trip?.need&&!trip.low?stations.filter(s=>s.km>=trip.safe*2/3).sort((a,b)=>a.detour-b.detour||a.price-b.price)[0]:null;
+  // Stations en rupture : après toutes les autres, sans numéro
+  dry.sort((a,b)=>a.km-b.km);
+  // Station conseillée : dans le dernier tiers de l'autonomie, prix récent si possible, le moins de détour puis le moins cher
+  const best=trip?.need&&!trip.low?stations.filter(s=>s.km>=trip.safe*2/3).sort((a,b)=>(a.since>OLD)-(b.since>OLD)||a.detour-b.detour||a.price-b.price)[0]:null;
   // Ordre de lecture : distance, détour, temps, puis enseigne et prix
-  const head=s=>`<b class="km">${fr(s.km,s.km<20?1:0)} km</b>`+(!trip?s.time?`<span class="eta">${span(s.time)}</span>`:'':s.detour?`<span class="det">+${s.detour} min de détour</span>`:'<span class="det none">sans détour</span>')+(s===best?'<small class="best">conseillée</small>':'');
+  const head=s=>`<b class="km">${fr(s.km,s.km<20?1:0)} km</b>`+(!trip?s.time?`<span class="eta">${span(s.time)}</span>`:'':s.detour?`<span class="det">+${s.detour} min de détour</span>`:'<span class="det none">sans détour</span>')+(s.dry?'<small class="best none">en rupture</small>':'')+(s===best?'<small class="best">conseillée</small>':'');
   pins.clearLayers();markers={};
   const ps=stations.map(s=>s.price).sort((a,b)=>a-b),q=f=>ps[Math.floor(f*(ps.length-1))];
-  const tint=s=>{const[bg,fg]=s.price<=q(.2)?['#12b5a6','#17181c']:s.price<=q(.45)?['#8bc926','#17181c']:s.price<=q(.7)?['#ffc02e','#17181c']:s.price<=q(.9)?['#ff8126','#17181c']:['#e5344a','#fff'];return`style="background:${bg};color:${fg}"`};
-  stations.forEach((s,i)=>{
-    const m=markers[s.id]=L.marker([s.lat,s.lon],{zIndexOffset:i?0:9999,title:label(s),icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="pin${s.hw?' hw':''}" ${tint(s)}>${i+1}</span>`})}).addTo(pins);
+  const tint=s=>{if(s.dry)return'';const[bg,fg]=s.price<=q(.2)?['#12b5a6','#17181c']:s.price<=q(.45)?['#8bc926','#17181c']:s.price<=q(.7)?['#ffc02e','#17181c']:s.price<=q(.9)?['#ff8126','#17181c']:['#e5344a','#fff'];return`style="background:${bg};color:${fg}"`};
+  const shape=s=>(s.hw?' hw':'')+(s.dry?' dry':''),tag=(s,i)=>s.dry?'':i+1,ago=n=>n>1?`depuis ${n} jours`:n?'depuis hier':'depuis aujourd’hui';
+  [...stations,...dry].forEach((s,i)=>{
+    const m=markers[s.id]=L.marker([s.lat,s.lon],{zIndexOffset:i?0:9999,title:label(s)+(s.dry?' (en rupture)':''),icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="pin${shape(s)}" ${tint(s)}>${tag(s,i)}</span>`})}).addTo(pins);
     m.on('click',()=>pick(s.id,'map'));
   });
-  $('list').innerHTML=stations.map((s,i)=>`<li data-id="${esc(s.id)}"><span class="num${s.hw?' hw':''}" ${tint(s)}>${i+1}</span><span class="line">${head(s)}</span><span class="sub">${trip&&s.time?`<span>${span(s.time)} ·</span>`:''}<button class="name" type="button">${esc(label(s))}</button><span>· ${fr(s.price,3)} €/L</span></span>${go(s)}</li>`).join('');
+  $('list').innerHTML=[...stations,...dry].map((s,i)=>{
+    const old=!s.dry&&s.since>OLD;
+    return`<li data-id="${esc(s.id)}"${s.dry?' class="out"':old?' class="old"':''}><span class="num${shape(s)}" ${tint(s)}>${tag(s,i)}</span><span class="line">${head(s)}</span><span class="sub">${trip&&s.time&&!s.dry?`<span>${span(s.time)} ·</span>`:''}<button class="name" type="button">${esc(label(s))}</button><span>· ${s.dry?ago(s.since):fr(s.price,3)+' €/L'}</span>${s.day&&!s.dry?'<span class="h24" title="Automate ouvert 24h/24">24h</span>':''}</span>${old?`<span class="note">Prix vieux de ${s.since} jours, à vérifier</span>`:''}${s.dry?'':go(s)}</li>`}).join('');
   if(trip){
     const n=stations.length,T=trip.title,R=trip.range;
     if(!n)say(R?`${T} : aucune station E85 accessible avec ${R} km d’autonomie.`:`${T} : aucune station E85 trouvée le long du trajet.`,true);
@@ -312,13 +321,13 @@ function render(){
     else say(R&&!trip.need?'Ton autonomie suffit pour arriver.':`${T} : ${n} station${n>1?'s':''}`,R&&!trip.need?'info':'quiet');
   }
   else if(stations.length)say(origin===me?`${stations.length} station${stations.length>1?'s':''} E85`:'Temps et distances depuis le lieu cherché',origin===me?'quiet':'info');
-  else say('Aucune station E85 ici. Élargis le rayon ou la zone.',true);
+  else say((dry.length?'Ici, l’E85 est partout en rupture.':'Aucune station E85 ici.')+' Élargis le rayon ou la zone.',true);
   declutter();if(selected)mark();resize();fillBrands();
 }
 // Étiquettes qui se chevauchent : les mieux classées gardent leur prix, les autres deviennent des points
 function declutter(){
   const kept=[];
-  stations.forEach((s,i)=>{
+  [...stations,...dry].forEach((s,i)=>{
     const p=map.latLngToLayerPoint([s.lat,s.lon]),hit=kept.some(k=>Math.hypot(k.x-p.x,k.y-p.y)<26);
     if(!hit)kept.push(p);
     const m=markers[s.id];m.setZIndexOffset(s.id===selected?2e4:hit?(s.hw?500:0):9999-i);m.getElement()?.firstChild.classList.toggle('dot',hit);
@@ -376,7 +385,7 @@ async function place(q,c){
 let cache=null,cachedAt=0;
 async function everyStation(c){
   if(!cache||Date.now()-cachedAt>6e5){
-    const rows=await json(API+'?'+new URLSearchParams({where:'e85_prix is not null',select:FIELDS}),c,'Impossible de charger les stations. Réessaie.');
+    const rows=await json(API+'?'+new URLSearchParams({where:KNOWN(),select:FIELDS}),c,'Impossible de charger les stations. Réessaie.');
     cache=rows.map(parse).filter(Boolean);cachedAt=Date.now();
   }
   return cache.map(s=>({...s}));
@@ -419,7 +428,7 @@ async function findTrip(to,from,range=0){
     const R=(await json(`${OSRM}/route/v1/driving/${ll(A.at)};${ll(B.at)}?overview=full&geometries=geojson`,c,`Pas d’itinéraire en voiture trouvé vers ${B.name}.`)).routes?.[0];
     if(!R)throw Error(`Pas d’itinéraire en voiture trouvé vers ${B.name}.`);
     say('Recherche des stations sur le trajet…');
-    const[list]=await Promise.all([everyStation(c),wait(1000),ready]),way=range?reach(R.geometry.coordinates,range):R.geometry.coordinates,near=corridor(list,way);
+    const[list]=await Promise.all([everyStation(c),wait(1000),ready]),way=range?reach(R.geometry.coordinates,range):R.geometry.coordinates,near=[...corridor(list.filter(s=>!s.dry),way),...corridor(list.filter(s=>s.dry),way)].slice(0,98);
     if(near.length){
       // Temps exacts départ → station, puis station → arrivée. Une requête par seconde au plus.
       say('Calcul des détours…');
